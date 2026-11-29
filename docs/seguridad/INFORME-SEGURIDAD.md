@@ -50,6 +50,14 @@ aplica (no hay app móvil nativa en este alcance).
   conexiones a otros sitios, plugins, formularios hacia afuera y iframes.
   Regla `10055` en `WARN` en `.zap/reglas.tsv`.
 
+**Corrida del 29/11/2026 sobre `e57a623`** (workflow Seguridad en verde): ZAP baseline con **0 alertas High y 0 fallas**,
+59 reglas que pasan y 9 advertencias (`10015`, `10027`, `10031`, `10049`, `10055`, `10109`, `10111`, `10112` y `90004`, todas
+justificadas en la tabla de abajo; la `10055` es el CSP Medium de arriba); ZAP API activo y autenticado con **0 fallas**,
+119 reglas que pasan y 1 advertencia (`100001`, también justificada). OSV-Scanner: sin vulnerabilidades conocidas. Trivy sobre la
+imagen y gitleaks sobre los commits nuevos: en verde. Dependency-Check corrió y generó su reporte. El 29/11/2026 también se
+escaneó el historial completo (287 commits, todas las ramas) y los archivos actuales con las reglas propias de gitleaks: sin
+hallazgos (ver el [incidente](INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md)).
+
 Corrida de `main` del 26/11/2026 (`d7eec35`): ZAP baseline con **0 High, 2 Medium (las dos del CSP, arriba)**, 3 Low y
 8 informativas (antes de los cambios de cabeceras de este mismo día); ZAP API con 0 High y 0 Medium. Las demás, una por una:
 

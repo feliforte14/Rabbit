@@ -1,141 +1,165 @@
 # Informe de ejecución
 
-Entregable 4 de los *Criterios de Testing* (Clase 15). Versión probada: etiqueta `v1.0-testing` (en `7ba59bf` desde el 10/11/2026; ver el punto 10). Los puntos 1 a 8 se midieron sobre `b696023` y se conservan como estaban; el punto 9 trae lo medido sobre `62f1fd1` (PR #24:
-bandeja de salida y cola de mensajes muertos) y el punto 10 lo medido el 10/11/2026 sobre `7ba59bf` y `73094da`. **Lo vigente es
-lo del punto de número más alto** y reemplaza a los anteriores donde difieren.
-Los resultados salen de las corridas del CI, salvo que se indique otra fuente.
+Entregable 4 de los *Criterios de Testing y Aseguramiento de Calidad* (Clase 15). **Versión probada: `main` en `e57a623`**
+(29/11/2026), a la que apunta la etiqueta `v1.0-final`. Todo lo de los puntos 1 a 7 se midió sobre ese commit, salvo que se
+indique otra fuente. Las mediciones anteriores (`b696023` el 03/11, `62f1fd1` el 08/11 y `7ba59bf` el 10/11) están al final, en el
+historial, y **no valen** donde difieren de lo de acá.
 
-Evidencia (corridas sobre `b696023`):
-[CI](https://github.com/feliforte14/Rabbit/actions/runs/41564819013) ·
-[Seguridad](https://github.com/feliforte14/Rabbit/actions/runs/41564819042) ·
-[Carga](https://github.com/feliforte14/Rabbit/actions/runs/41564819073) ·
-[CodeQL](https://github.com/feliforte14/Rabbit/actions/runs/41564818522)
+Evidencia (corridas sobre `e57a623`):
+[CI](https://github.com/feliforte14/Rabbit/actions/runs/46264204980) ·
+[Seguridad](https://github.com/feliforte14/Rabbit/actions/runs/46264205091) ·
+[Carga](https://github.com/feliforte14/Rabbit/actions/runs/46264204973) ·
+[CodeQL](https://github.com/feliforte14/Rabbit/actions/runs/46264204984) ·
+[Estabilidad (3 vueltas)](https://github.com/feliforte14/Rabbit/actions/runs/46265074170)
 
 ## 1. Totales por nivel
 
 | Nivel | Ejecutados | Pasados | Fallados | Bloqueados | Observaciones |
 |---|---|---|---|---|---|
-| Unitario (JUnit 5) | 1022 | 1022 | 0 | 0 | 0 omitidos |
-| Integración (`*IT`, REST Assured) | 51 | 51 | 0 | 0 | Contra el sistema real levantado con compose |
-| API (Newman) | 50 requests | 71 aserciones, todas | 0 | 0 | |
-| Contrato REST (Schemathesis) | 4 operaciones × 3 fases (ejemplos, cobertura, fuzzing) | todas | 0 | 0 | Con semilla fija (ver CON-02) |
+| Unitario (JUnit 5) | 1281 | 1281 | 0 | 0 | 0 omitidos |
+| Integración (`*IT`, REST Assured) | 51 | 51 | 0 | 0 | `ApiRestIT` 24, `SeguridadIT` 20, `MejorasUltimaMillaIT` 7; contra el sistema real levantado con compose |
+| API (Newman) | 50 requests | 71 aserciones, todas | 0 | 0 | Colección en `docs/pruebas/` |
+| Contrato REST (Schemathesis) | 847 casos generados | 847 | 0 | 0 | 6 omitidos por la propia herramienta; semilla fija (ver CON-02 y TST-01) |
 | Contrato SOAP (WSDL) | Job «Contrato (OpenAPI y WSDL)» | pasa | 0 | 0 | |
-| Punta a punta (Playwright) | 5 flujos + 4 de seguridad | 9 | 0 | 0 | |
+| Punta a punta (Playwright) | 25 | 25 | 0 | 0 | 11 flujos (E2E-1 a 11), 6 de seguridad (SEG-1 a 6) y 8 pantallas con axe |
 | Accesibilidad (axe) | 8 pantallas | 8 | 0 | 0 | El CI corta ante cualquier violación (WCAG 2.2 AA) |
-| Seguridad automatizada | ZAP baseline, ZAP API activo, Trivy, OSV, gitleaks | todas | 0 | 0 | Detalle en el [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md) |
-| Manual / exploratoria | **Parcial** (10/11/2026) | — | — | — | Ver el punto 10 |
+| Seguridad automatizada | ZAP baseline, ZAP API activo, Trivy, OSV, gitleaks, CodeQL | todas | 0 | 0 | Detalle en el [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md) |
+| Manual / exploratoria | **Parcial** (10/11/2026) | — | — | — | Ver el punto 6 |
 
 ## 2. Cobertura
 
-Medida con JaCoCo (`mvn test`, `target/site/jacoco/jacoco.csv`) sobre los paquetes `*.negocio`, que es la capa de
-negocio:
+Medida con JaCoCo (`mvn verify`, job «Build, tests y cobertura») sobre los paquetes `*.negocio`, que es la capa de negocio:
 
 | Métrica | Medido | Mínimo | Resultado |
 |---|---|---|---|
-| Cobertura de líneas, capa de negocio | **97,7 %** (3676 de 3761) | 80 % | Cumple |
-| Cobertura de ramas, capa de negocio | **91,8 %** (1924 de 2095) | 70 % | Cumple |
-| Cobertura de líneas, todo el código | 64,4 % (5669 de 8804) | — | Informativo: incluye vistas, DTO y simuladores |
+| Cobertura de líneas, capa de negocio | **98,2 %** | 80 % | Cumple |
+| Cobertura de ramas, capa de negocio | **92,1 %** | 70 % | Cumple |
+| Cobertura de líneas / ramas, todo el código | 71,9 % / 70,7 % | — | Informativo: incluye vistas, DTO y simuladores |
 
 ## 3. Mutación (PIT)
 
-Sobre `com.rabbit.*.negocio.*` y `com.rabbit.*.datos.model.*`, en el job «Mutación (PIT)» del CI:
+Sobre `com.rabbit.*.negocio.*` y `com.rabbit.*.datos.model.*`, en el job «Mutación (PIT)» del CI (8 min 23 s):
 
 | Métrica | Valor |
 |---|---|
-| Mutantes generados | 2574 |
-| Mutantes detectados | **2264 (88 %)**, mínimo exigido 60 % |
-| Mutantes sin cobertura | 47 |
-| Test strength | 90 % |
-| Cobertura de líneas de las clases mutadas | 97 % (4333 de 4484) |
-| Duración | 7 min 8 s |
+| Mutantes detectados | **2526 de 2853 (88,5 %)**, mínimo exigido 60 % |
 
 ## 4. Análisis estático
 
-CodeQL en verde sobre el commit (Java, JavaScript, Python y Actions). SonarCloud, **medido el 03/11/2026 sobre el
-análisis de `b696023`**, con los resultados de las correcciones SON-01 a SON-07:
+CodeQL en verde sobre el commit. SonarCloud, **leído de su API pública el 29/11/2026** (proyecto `feliforte14_Rabbit`, rama `main`):
 
 | Criterio de la cátedra | Umbral | Medido sobre **todo** el proyecto | Resultado |
 |---|---|---|---|
 | Quality Gate | Aprobado | **OK** | Cumple |
-| Bugs Blocker o Critical | 0 | **0 bugs** abiertos | Cumple |
+| Bugs | 0 Blocker/Critical | **0 bugs** | Cumple |
 | Vulnerabilidades | 0 | **0** | Cumple |
-| Rating de confiabilidad / seguridad | A / A | **A / A** (mantenibilidad: A) | Cumple |
-| Issues Blocker o Critical, de cualquier tipo | — | **0** | — |
+| Rating de confiabilidad / seguridad / mantenibilidad | A / A | **A / A / A** | Cumple |
 | Duplicación | ≤ 3 % | 0,7 % | Cumple |
 | Security hotspots revisados | 100 % | 100 % | Cumple |
+| Issues Blocker o Critical, de cualquier tipo | — | **1 Blocker** (*code smell*, `java:S1845`, `ProveedorClaude.java`), 0 Critical | Ver abajo |
+| Cobertura (todo el proyecto / código nuevo) | — | 71,5 % / 93,8 % | Informativo |
 
-**Antes de las correcciones** (medido el 02/11/2026 sobre `8b97ec6`, y esto quedó registrado para que se vea el cambio): 15
-bugs (3 Blocker y 7 Critical), 13 vulnerabilidades, ratings E de confiabilidad y C de seguridad. El Quality Gate daba OK
-igual, porque el gate por defecto de SonarCloud solo evalúa el *código nuevo* de cada cambio. Las correcciones son
-SON-01 a SON-05 del [registro de defectos](REGISTRO-DE-DEFECTOS.md).
+**El Blocker es SON-08.** Se encontró el 29/11/2026 al preparar este informe: el informe anterior decía 0 issues Blocker y el análisis
+de SonarCloud tenía 1 abierto desde el 10/11/2026 (el campo `timeout` y la constante `TIMEOUT` de `ProveedorClaude`, que entró con el
+gateway de IA). Es de tipo *code smell*, no un bug, así que no rompe el criterio de «0 bugs Blocker/Critical» ni el Quality Gate, pero es el
+mismo tipo que SON-06 y se trató igual: se **corrigió en el código** (la constante pasó a `TIMEOUT_POR_DEFECTO`, con 45 pruebas de
+las clases de IA en verde) y se registró en el [registro de defectos](REGISTRO-DE-DEFECTOS.md). **Falta confirmar en SonarCloud, con el
+próximo análisis de `main`, que el Blocker desapareció.** Hasta entonces, el estado honesto es «corregido, sin confirmar».
 
-**Code smells: 206 abiertos, todos de severidad menor y dejados a propósito.** 201 son `java:S6813` (inyección por campo),
-que es la convención de Jakarta EE (los EJB no admiten inyección por constructor y las pruebas usan `@InjectMocks`);
-4 están en `qrcode.js`, una librería de terceros copiada al repositorio; y 1 es `java:S8786` en `FormatoDeEmailTest`, que
-conserva a propósito la expresión regular anterior para comparar sus resultados con los del código nuevo. Los criterios de
-la cátedra no piden cero code smells y el rating de mantenibilidad es A. Durante esta entrega se corrigieron un smell
-Blocker (`S1845`, SON-06) y cuatro expresiones regulares con tiempo cuadrático (`S8786`, SON-07).
+**Code smells: 225 abiertos**, el resto de severidad menor y dejados a propósito. La gran mayoría son `java:S6813` (inyección por campo), que es
+la convención de Jakarta EE (los EJB no admiten inyección por constructor y las pruebas usan `@InjectMocks`); algunos están en
+`qrcode.js`, una librería de terceros copiada al repositorio; y uno es `java:S8786` en `FormatoDeEmailTest`, que conserva a propósito la
+expresión regular anterior para comparar sus resultados con los del código nuevo. Los criterios de la cátedra no piden cero code smells.
 
-**Cobertura en SonarCloud.** El PR de las correcciones falló el gate por `new_coverage` (2,8 % contra 80 %): subir de versión
-la carpeta `resources/rabbit` (1_22 a 1_23) hizo que 1330 líneas de JavaScript contaran como código nuevo, y SonarCloud
-no mide cobertura de JavaScript. Se resolvió con dos cambios: se **excluyó `src/main/webapp/resources/**` solo de la
-métrica de cobertura** (sigue analizándose para bugs y vulnerabilidades) y se agregaron 13 pruebas unitarias para el código
-Java que había cambiado (`ServletsDeImagenTest`, `AlineadorDeRestriccionesEnumTest`, `PedidoRepositoryTest` y una de
-`BancoClientTest`). La cobertura de la capa de negocio
-(punto 2) la mide JaCoCo y no cambia.
+**Cobertura en SonarCloud.** Se excluyó `src/main/webapp/resources/**` solo de la métrica de cobertura (sigue analizándose para bugs y
+vulnerabilidades), porque SonarCloud no mide cobertura de JavaScript y un cambio de versión de la carpeta contaba 1330 líneas como código
+nuevo sin cobertura. La cobertura de la capa de negocio (punto 2) la mide JaCoCo y no cambia. El Quality Gate por defecto de SonarCloud evalúa el
+código nuevo, y por eso salía verde en cada PR aunque el proyecto tuviera issues viejos: por eso también se mide el proyecto completo.
+*(Adjuntar la captura del tablero de SonarCloud, que los criterios piden como evidencia.)*
 
-**Nota.** El Quality Gate por defecto de SonarCloud evalúa el código nuevo, y por eso salía verde en cada PR aunque el
-proyecto tuviera issues viejos: por eso hay que medir también el proyecto completo, como se hizo acá. El detalle de cada
-issue está en el tablero de SonarCloud (proyecto `feliforte14_Rabbit`). *(Adjuntar la captura del tablero, que los criterios
-piden como evidencia.)*
+## 5. Rendimiento, accesibilidad y estabilidad
 
-## 5. Rendimiento (k6, 50 usuarios, 5 minutos)
+**Carga (k6, 50 usuarios, 5 minutos):**
 
 | Endpoint | Mediana (ms) | p95 (ms) | Máximo (ms) |
 |---|---|---|---|
-| Alta del ERP (POST) | 104 | 120 | 143 |
-| Consulta del ERP (GET) | 96 | 106 | 137 |
-| Seguimiento público (GET) | 2 | 5 | 43 |
-| Todos | 2 | 98 | 432 |
+| Alta del ERP (POST) | 79 | 88 | 299 |
+| Consulta del ERP (GET) | 72 | 79 | 111 |
+| Seguimiento público (GET) | 3 | 5 | 30 |
+| Todos | 3 | 73 | 304 |
 
-16 216 requests (46,8 por segundo) y **0,00 % de errores**. Umbrales: p95 < 500 ms y errores < 1 %. Cumple.
+16264 requests (47,0 por segundo) y **0,00 % de errores**. Umbrales: p95 < 500 ms y errores < 1 %. Cumple.
 
-Accesibilidad (Lighthouse, 5 pantallas): **100** en accesibilidad en todas, mínimo exigido 90. «Buenas prácticas»: 96 en
-todas, con una auditoría que fallaba, `errors-in-console` (OBS-01: era el pedido de `/favicon.ico`; cerrado el 10/11/2026, ver el registro de defectos).
-
-## 6. Tiempos y estabilidad
+**Accesibilidad (Lighthouse):** **100** en accesibilidad y **100** en buenas prácticas en las 9 pantallas medidas (login, seguimiento,
+inicio, pedidos, liquidaciones e indicadores del personal, y mis-pedidos, mis-liquidaciones y mis-indicadores del comercio), sin
+auditorías que fallen. Mínimo exigido: 90.
 
 | Medida | Resultado | Umbral |
 |---|---|---|
-| Workflow CI | 7 min 34 s (incluye la mutación, que en un PR se saltea) | pipeline ≤ 15 min |
-| Workflow Seguridad | 11 min (4 min cuando la base del NVD está en caché) | |
-| Workflow Carga | 7 min 22 s | |
-| Pruebas inestables | **0** en las 3 vueltas del workflow Estabilidad (11 min) | 0 |
+| Workflow CI | 8 min 26 s (incluye la mutación, que en un PR se saltea) | pipeline ≤ 15 min |
+| Workflow Seguridad | 4 min 9 s | |
+| Workflow Carga | 7 min 21 s | |
+| Pruebas inestables | **0** en las 3 vueltas del workflow Estabilidad (13 min 6 s), en verde sobre `e57a623` | 0 |
 
-El workflow Estabilidad corre la suite completa 3 veces seguidas y compara cada prueba: una que cambie de resultado entre
-vueltas se reporta como inestable. Se corrió a mano sobre `main` en `b696023` (el 03/11/2026) y terminó en verde, con el
-job «Comparar las 3 vueltas» incluido: [corrida](https://github.com/feliforte14/Rabbit/actions/runs/41566041263).
+El workflow Estabilidad corre la suite completa 3 veces seguidas y compara cada prueba: una que cambie de resultado entre vueltas se
+reporta como inestable.
 
-## 7. Qué falta ejecutar
+**Una prueba sensible a la carga (observación del 29/11/2026).** Al correr `mvn test` en la máquina local, con el emulador de Android,
+Chrome y Docker en marcha (carga promedio de 8), falló dos veces `DatosPersonalesTest.unTextoLargoSinArrobaSeProcesaAlInstante`, que
+exige procesar 300.000 caracteres en menos de 2 s (con un tope de tiempo es una prueba de rendimiento). Sola pasa 3 de 3 y en el CI pasa
+en todas las vueltas. No se cambió el código desde la corrida que pasó, así que se interpreta como sensible a la carga de la máquina, no
+como un defecto; **no se pudo repetir con la máquina en reposo**, por lo que esto es una interpretación y no una confirmación.
 
-- **Pruebas manuales** de las 8 HU con pasos manuales (ver la [matriz](MATRIZ-DE-TRAZABILIDAD.md)) y de
-  [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md): sin ejecutar al momento de redactar este informe.
-- **Prueba exploratoria** (sesión expirada, doble clic, volver atrás, recarga en medio de una operación, concurrencia entre
-  dos usuarios): se hizo en parte (generó SES-01); falta una pasada completa registrada.
-- **Resiliencia con el broker, de punta a punta:** el outbox y la cola de mensajes muertos (punto 9) tienen pruebas
-  unitarias y una prueba manual documentada, pero **no hay una prueba automatizada con un broker real** que lo apague
-  y lo vuelva a levantar: se hace en vivo en la demo (`scripts/dlq.sh` para ver y reprocesar la DLQ).
-- **Formularios JSF**: inyección y XSS a mano (la API ya está cubierta por pruebas automatizadas).
+## 6. Pruebas manuales y exploratorias
+
+Se hicieron el 10/11/2026 contra el sistema levantado con Docker; los pasos están en [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md).
+
+- **Demo de punta a punta:** ERP → pedido → confirmación → repartidor → entrega → seguimiento y calificación; con el banco caído (tres
+  fallas lentas y la cuarta al instante por el circuito abierto, luego recuperación) y con un prepago que el banco rechaza (más de $500.000).
+- **Exploratoria:** doble clic en Confirmar, dos administradores confirmando el mismo pedido a la vez, volver atrás tras cerrar sesión,
+  recargar tras confirmar, ocho pedidos simultáneos sobre un producto con tres unidades (3 sincronizados y 5 descartados, sin stock
+  negativo) e inyección (XSS, SQL, 6000 caracteres y unicode) en 13 pantallas. Salieron **EXP-01** y **EXP-02**, corregidos el mismo día.
+  El 12/11/2026 la prueba de punta a punta con Gmail como servidor de correo encontró **EXP-03**.
+- **Flujo manual:** secciones 1, 1b, 2.1, 2.4, 6b, 6c, 7, 7b, 8, 10 (remito, liquidación de un mes cerrado, eliminar), 11 (devolución a
+  depósito y hora de corte), 12 (validaciones de la API, fecha prometida, indicadores), 13 (los diez motivos, validaciones y evidencia de la
+  visita) y 14 (geocodificación y hoja de ruta por distancia).
+- **Resiliencia del broker** (08/11/2026): se forzó que el tópico rechazara envíos y se dieron de alta pedidos; se crearon igual, con su aviso
+  pendiente, y al restaurarlo el timer los publicó. Un mensaje roto tuvo exactamente 5 intentos y quedó en la DLQ; `scripts/dlq.sh reprocesar`
+  lo devolvió a su cola (ver H1).
+- **Demo en vivo y desafío de heterogeneidad:** el equipo confirmó el 29/11/2026 que ensayó ambos.
+
+## 7. Qué falta ejecutar y límites honestos
+
+- **Pruebas manuales** que siguen sin ejecutar: la alta de stock y de recepciones por pantalla (2.2 y 2.3), los puntos de picking del comercio (3),
+  peso y capacidad del vehículo (10.1 y 10.2), el mapa y el horario estimado desde el celular (10.4 y 12.5), la segunda visita fallida y apagar el
+  broker de verdad para la cola de mensajes muertos (hay prueba manual del 08/11).
+- **Resiliencia con el broker, de punta a punta:** no hay una prueba **automatizada** con un broker real que lo apague y lo vuelva a levantar; se
+  muestra en vivo en la demo.
+- **Formularios JSF:** inyección y XSS a mano (la API ya está cubierta por pruebas automatizadas).
+- **IA:** el gateway se probó con un servidor HTTP propio y con la API real en modo fallback (26/11/2026, sin saldo en la cuenta);
+  **no se probó una respuesta real de Claude** (ver [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md)).
+- **Captura del Quality Gate de SonarCloud** y confirmación de SON-08 tras el próximo análisis (punto 4).
 
 ## 8. Conclusión
 
-Sobre lo automatizado, **cumplen todos los umbrales medidos**: cobertura, mutación, rendimiento, tiempos, estabilidad y
-análisis estático sobre todo el proyecto (SonarCloud, punto 4, tras las correcciones SON-01 a SON-05). Eso no equivale a
-«el sistema está probado de punta a punta»: lo manual y la resiliencia con el broker real siguen pendientes, y los dos
-defectos que quedaban abiertos (SEG-04, cuentas con hash MD5, y OBS-01) se cerraron el 10/11/2026. El 12/11/2026 la prueba de punta a punta con Gmail como servidor de correo encontró uno menor, EXP-03 (un `ERROR` en el log cuando dos mails piden enviar la bandeja a la vez; los mails salían igual), que se corrigió ese mismo día: hoy no hay defectos abiertos. El detalle está en el
+Sobre lo automatizado, **cumplen todos los umbrales medidos**: cobertura (98,2 % y 92,1 %), mutación (88,5 %), rendimiento (p95 73 ms, 0 % de
+errores), tiempos (CI en 8 min 26 s), estabilidad (3 vueltas sin pruebas inestables), accesibilidad (100) y análisis estático (Quality Gate OK, 0
+bugs, 0 vulnerabilidades). Eso no equivale a «el sistema está probado de punta a punta»: lo manual y la resiliencia con el broker real siguen
+siendo parciales, y hay un defecto de severidad menor corregido y sin confirmar (SON-08). No hay defectos abiertos: ver el
 [registro de defectos](REGISTRO-DE-DEFECTOS.md).
 
-## 9. Cambios posteriores a la medición: resiliencia del broker (PR #24, 08/11/2026)
+## Historial de mediciones (conservado)
+
+Lo que sigue se midió antes y se deja por trazabilidad; **no vale donde difiere de los puntos 1 a 8**. Resumen:
+
+| Fecha | Commit | Unitarias | Cobertura de negocio (líneas / ramas) | Mutación | Qué cambió |
+|---|---|---|---|---|---|
+| 03/11/2026 | `b696023` | 1022 | 97,7 % / 91,8 % | 88 % | Correcciones de SonarCloud (SON-01 a SON-07) |
+| 08/11/2026 | `62f1fd1` | 1042 | 97,8 % / 91,8 % | 88 % | Bandeja de salida y DLQ (RES-01 y RES-02) |
+| 10/11/2026 | `7ba59bf` | 1169 | 98,1 % / 92,1 % | 88 % | Mails, días gratis, gateway de IA |
+| **29/11/2026** | **`e57a623`** | **1281** | **98,2 % / 92,1 %** | **88,5 %** | Versión final |
+
+### H1. Resiliencia del broker (PR #24, 08/11/2026), medido sobre `62f1fd1`
 
 Una auditoría contra el eje C de los criterios encontró dos huecos (RES-01 y RES-02 del
 [registro de defectos](REGISTRO-DE-DEFECTOS.md)), corregidos en la PR #24 (ADR-063 y ADR-064):
@@ -170,7 +194,7 @@ cola tuvo exactamente 5 intentos y quedó en la DLQ con su cola de origen; `scri
 cola y volvió a la DLQ por seguir roto. Uno roto en el tópico llegó a la DLQ desde las suscripciones de Notificaciones
 (la de Pagos filtra por estado y no lo recibe).
 
-## 10. Cambios y mediciones del 10/11/2026
+### H2. Cambios y mediciones del 10/11/2026, sobre `7ba59bf`
 
 Después del punto 9 entraron a `main` las PR #26 (mails HTML, avisos de cambio de entrega, vencimiento de retiros, reintento
 de mails), #27 (días gratis y recargo por stock antiguo, ADR-065), #28 (correcciones de la prueba exploratoria) y #29

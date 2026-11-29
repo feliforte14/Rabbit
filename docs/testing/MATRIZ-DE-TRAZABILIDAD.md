@@ -6,7 +6,7 @@ automatizada que la cubre (clase o ruta), el resultado, la evidencia y el defect
 
 Resultados: corrida del CI sobre el commit `b696023`, el último que cambió código (la etiqueta `v1.0-testing` apunta a un commit posterior que solo corrige documentación). **«Sin ejecutar (manual)»**
 significa que la HU solo tiene prueba manual y todavía no se ejecutó: no es un pase. Las pruebas manuales se
-ejecutan con [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) y el resultado se anota acá y en Jira.
+ejecutan con [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) y el resultado se anota acá y en el Trello del equipo.
 
 **Alcance del resultado:** es por historia, no criterio por criterio. «Pasa» quiere decir que las pruebas automatizadas de
 la fila pasaron en el CI; no distingue qué criterio cubre cada una (eso lo dice la columna de pruebas).

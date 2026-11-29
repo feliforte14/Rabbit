@@ -2,10 +2,10 @@
 
 Entregable 1 de los *Criterios de Testing y Aseguramiento de Calidad* (Clase 15, estructura de ISO/IEC/IEEE 29119-3).
 Sistema bajo prueba: **Rabbit**, plataforma de logística de última milla (Jakarta EE sobre WildFly 41, PostgreSQL 16,
-ActiveMQ Artemis, API REST, SOAP y vistas JSF). Versión: etiqueta `v1.0-testing`.
+ActiveMQ Artemis, API REST, SOAP y vistas JSF). Versión probada: etiqueta `v1.0-testing` (10/11/2026) y etiqueta `v1.0-final` para la entrega final del 30/11/2026.
 
 - **Grupo:** 9
-- **QA responsable:** *(completar; es quien figura en Jira con ese rol)*
+- **QA responsable:** Felipe Forte
 
 ## 1. Alcance
 
@@ -30,12 +30,12 @@ ActiveMQ Artemis, API REST, SOAP y vistas JSF). Versión: etiqueta `v1.0-testing
 
 | Nivel | Herramienta | Dónde corre | Qué prueba |
 |---|---|---|---|
-| Unitario | JUnit 5 + Mockito | Job «Build, tests y cobertura» | Reglas de negocio, validaciones, estados, textos, límites (1217 pruebas al 11/11/2026) |
+| Unitario | JUnit 5 + Mockito | Job «Build, tests y cobertura» | Reglas de negocio, validaciones, estados, textos, límites (1281 pruebas al 29/11/2026) |
 | Integración | REST Assured (`*IT`) contra el sistema levantado con `docker compose` (base PostgreSQL y broker Artemis reales) | Job «Compose, integración y Newman» | API REST, SOAP, seguridad, errores, pertenencia (51 pruebas) |
 | API | Postman + Newman, colección versionada en el repo | Mismo job | 50 requests y 71 aserciones |
 | Contrato | Schemathesis (OpenAPI) y `scripts/contrato/soap.py` (WSDL) | Job «Contrato» | Respuestas contra `openapi.yaml` y los WSDL publicados |
-| Punta a punta | Playwright | Job «E2E y accesibilidad» | 5 flujos, 4 de seguridad (SEG-1 a 4) |
-| Accesibilidad | axe + Lighthouse | Mismo job | 8 pantallas, WCAG 2.2 AA |
+| Punta a punta | Playwright | Job «E2E y accesibilidad» | 11 flujos (E2E-1 a 11) y 6 de seguridad (SEG-1 a 6) |
+| Accesibilidad | axe + Lighthouse | Mismo job | axe en 8 pantallas (WCAG 2.2 AA) y Lighthouse en 9 |
 | Mutación | PIT (pitest) | Job «Mutación» (en `main` o a mano) | Calidad de las pruebas del dominio |
 | Análisis estático | SonarCloud + CodeQL | CI | Quality Gate, vulnerabilidades, duplicación |
 | Seguridad | OSV-Scanner, Trivy, ZAP baseline y ZAP API activo, gitleaks | Workflow «Seguridad» y job «Secretos» | Ver [INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) |
@@ -98,7 +98,7 @@ Probabilidad (P) e impacto (I) en escala 1 a 3; la prioridad es P × I.
 
 ## 6. Gestión de defectos
 
-Se registran en Jira con severidad, prioridad, pasos, esperado y obtenido, evidencia, estado y causa raíz al cerrarlos
+Se registran en el Trello del equipo (aceptado por la cátedra en lugar de Jira; ver [DOCUMENTACION-FUNCIONAL.md](../funcional/DOCUMENTACION-FUNCIONAL.md)), una tarjeta por defecto con la etiqueta *Defecto*, con severidad, prioridad, pasos, esperado y obtenido, evidencia, estado y causa raíz al cerrarlos
 ([REGISTRO-DE-DEFECTOS.md](REGISTRO-DE-DEFECTOS.md)). Severidades de los criterios:
 
 | Severidad | Definición | Máximo abierto |

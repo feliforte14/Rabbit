@@ -5,21 +5,21 @@ uno. El PDF único que se sube a Teams (`Clase15_Grupo<N>_<Dominio>_Testing.pdf`
 
 | # | Entregable | Documento | Estado |
 |---|---|---|---|
-| 1 | Plan y estrategia de pruebas | [PLAN-DE-PRUEBAS.md](PLAN-DE-PRUEBAS.md) | Redactado; falta el QA responsable |
-| 2 | Matriz de trazabilidad | [MATRIZ-DE-TRAZABILIDAD.md](MATRIZ-DE-TRAZABILIDAD.md) | Generada de la documentación funcional; las pruebas manuales siguen sin ejecutar |
+| 1 | Plan y estrategia de pruebas | [PLAN-DE-PRUEBAS.md](PLAN-DE-PRUEBAS.md) | Redactado; QA responsable: Felipe Forte |
+| 2 | Matriz de trazabilidad | [MATRIZ-DE-TRAZABILIDAD.md](MATRIZ-DE-TRAZABILIDAD.md) | Generada de la documentación funcional; las pruebas manuales están ejecutadas en parte |
 | 3 | Especificación de casos | [ESPECIFICACION-DE-CASOS.md](ESPECIFICACION-DE-CASOS.md) | Generada; el QA revisa la columna «Tipo» |
-| 4 | Informe de ejecución | [INFORME-DE-EJECUCION.md](INFORME-DE-EJECUCION.md) | Con los números del CI; falta la captura del Quality Gate y repetir Estabilidad sobre `main` |
-| 5 | Registro de defectos | [REGISTRO-DE-DEFECTOS.md](REGISTRO-DE-DEFECTOS.md) | Redactado; faltan los Id de Jira y confirmar severidades |
-| 6 | Informe de seguridad | [../seguridad/INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) | Hecho |
-| 7 | Declaración y plan de IA | [../consigna/USO-DE-IA.md](../consigna/USO-DE-IA.md) | **Pendiente** (en borrador) |
+| 4 | Informe de ejecución | [INFORME-DE-EJECUCION.md](INFORME-DE-EJECUCION.md) | Con los números del CI sobre `e57a623` (29/11/2026), Estabilidad incluida; falta la captura del Quality Gate y confirmar SON-08 en SonarCloud |
+| 5 | Registro de defectos | [REGISTRO-DE-DEFECTOS.md](REGISTRO-DE-DEFECTOS.md) | Los 31 defectos con el enlace de su tarjeta de Trello (el equipo no usa Jira); falta confirmar severidades y SON-08 |
+| 6 | Informe de seguridad | [../seguridad/INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) | Hecho; corrida de ZAP del 29/11/2026 y escaneo del historial incluidos |
+| 7 | Declaración y plan de IA | [../consigna/USO-DE-IA.md](../consigna/USO-DE-IA.md) | **Pendiente**: falta la declaración de cada integrante (en borrador) |
 | 7b | Pruebas de la IA | [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md) | Hecho; el etiquetado con respuesta real del modelo está sin probar |
 | 8 | Lecciones aprendidas | [LECCIONES-APRENDIDAS.md](LECCIONES-APRENDIDAS.md) | Redactado; el equipo revisa la interpretación |
 
 ## Reglas de este directorio
 
-- Los números salen de corridas reales del CI sobre el commit `b696023`, el último que cambió código (la etiqueta `v1.0-testing`
-  apunta a un commit posterior que solo corrige documentación, así que el código es el mismo). Si cambia el código,
-  hay que actualizar los resultados.
+- Los números salen de corridas reales del CI sobre el commit `e57a623` (29/11/2026), al que apunta la etiqueta `v1.0-final`. Después de
+  esa corrida solo se cambió la documentación y una constante de `ProveedorClaude` (SON-08, ver el registro de defectos). Si cambia el
+  código, hay que actualizar los resultados.
 - `MATRIZ-DE-TRAZABILIDAD.md` y `ESPECIFICACION-DE-CASOS.md` se generan desde
   [DOCUMENTACION-FUNCIONAL.md](../funcional/DOCUMENTACION-FUNCIONAL.md) con
   `python3 scripts/testing/generar_documentos.py` (desde la raíz). Si cambia un criterio de aceptación, se vuelve a correr;
