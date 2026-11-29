@@ -63,18 +63,18 @@ SEMAFORO = [("G1", "Build en un comando", "ok"), ("G2", "Etiqueta de release", "
             ("G7", "Demo en vivo", "ok"), ("G8", "Declaración de IA", "falta"), ("G9", "Honestidad", "ok")]
 
 CSS = """
-@page { size: A4 portrait; margin: 16mm 14mm 18mm 14mm;
+@page { size: A4 portrait; margin: 13mm 13mm 15mm 13mm;
   @bottom-left { content: "Rabbit · Grupo 9 · Criterios de testing"; font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; }
   @bottom-right { content: "Página " counter(page); font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; } }
-@page apaisada { size: A4 landscape; margin: 12mm 12mm 16mm 12mm;
+@page apaisada { size: A4 landscape; margin: 9mm 10mm 13mm 10mm;
   @bottom-left { content: "Rabbit · Grupo 9 · Criterios de testing"; font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; }
   @bottom-right { content: "Página " counter(page); font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; } }
 @page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
 :root { --tinta: #14213d; --acento: #0e7c86; --suave: #eef4f6; --linea: #d3dde2; --texto: #1d2733; --gris: #5b6773; }
 * { box-sizing: border-box; }
-body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.6pt; line-height: 1.45; color: var(--texto); margin: 0; }
+body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9pt; line-height: 1.38; color: var(--texto); margin: 0; }
 h1 { font-size: 18pt; color: var(--tinta); margin: 4px 0 10px; line-height: 1.2; }
-h2 { font-size: 13pt; color: var(--tinta); margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 2px solid var(--acento); }
+h2 { font-size: 12pt; color: var(--tinta); margin: 13px 0 5px; padding-bottom: 3px; border-bottom: 2px solid var(--acento); }
 h3 { font-size: 10.8pt; color: var(--acento); margin: 12px 0 4px; }
 h4 { font-size: 10pt; color: var(--tinta); margin: 10px 0 3px; }
 p { margin: 5px 0 7px; }
@@ -85,9 +85,9 @@ pre { background: #eceff3; padding: 7px 9px; border-radius: 4px; font-size: 7.8p
 pre code { background: none; padding: 0; }
 blockquote { border-left: 4px solid var(--acento); background: var(--suave); margin: 8px 0; padding: 5px 12px; color: #33424f; }
 hr { border: 0; border-top: 1px solid var(--linea); margin: 14px 0; }
-table { border-collapse: collapse; width: 100%; margin: 7px 0 12px; font-size: 8.2pt; }
-th { background: var(--tinta); color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
-td { border: 1px solid var(--linea); padding: 3px 6px; vertical-align: top; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; margin: 5px 0 9px; font-size: 7.8pt; }
+th { background: var(--tinta); color: #fff; text-align: left; padding: 3px 5px; font-weight: 600; }
+td { border: 1px solid var(--linea); padding: 2px 5px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.3; }
 tr:nth-child(even) td { background: #f6f9fa; }
 tr { page-break-inside: avoid; }
 thead { display: table-header-group; }
@@ -127,9 +127,10 @@ img { max-width: 100%; }
 .registro td:first-child, .registro th:first-child { min-width: 54px; overflow-wrap: normal; }
 .registro td:nth-child(2) { min-width: 100px; font-size: 7pt; overflow-wrap: normal; }
 .seccion:not(.apaisada) td:first-child { min-width: 80px; overflow-wrap: normal; }
-.apaisada table { font-size: 7.8pt; }
+.espec td:nth-child(1), .espec td:nth-child(2), .espec td:nth-last-child(2), .espec td:nth-last-child(1) { white-space: nowrap; }
+.apaisada table { font-size: 6.9pt; } .apaisada td { padding: 1.5px 4px; line-height: 1.25; }
 .apaisada td:first-child, .apaisada th:first-child { min-width: 46px; overflow-wrap: normal; }
-figure { margin: 8px 0 12px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 78mm; width: auto; display: block; }
+figure { margin: 6px 0 9px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 66mm; width: auto; display: block; }
 figcaption { font-size: 8.6pt; color: var(--gris); margin-top: 4px; }
 """
 
@@ -149,12 +150,16 @@ def md_a_html(ruta_rel):
         tipo = "tree" if os.path.isdir(os.path.join(RAIZ, absoluta)) else "blob"
         return f"[{etiqueta}]({REPO}/{tipo}/main/{absoluta}" + (f"#{ancla}" if ancla else "") + ")"
 
+    if "INFORME-DE-EJECUCION" in ruta_rel and "### H1." in texto:  # el detalle de mediciones viejas queda en el repo
+        texto = texto[:texto.index("### H1.")].rstrip() + "\n\n*El detalle de las mediciones anteriores (H1 y H2) está en `docs/testing/INFORME-DE-EJECUCION.md`.*\n"
     texto = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, texto)
     registro = "REGISTRO-DE-DEFECTOS" in ruta_rel
     if registro:  # el enlace corto de Trello se muestra abreviado; el link sigue completo
         texto = re.sub(r"(?<![(\[])https://trello\.com/c/(\w+)", lambda m: f"[trello.com/c/{m.group(1)}](https://trello.com/c/{m.group(1)})", texto)
     out = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=texto, capture_output=True, text=True, check=True)
     h = out.stdout
+    if "ESPECIFICACION-DE-CASOS" in ruta_rel:
+        return f'<div class="espec">{h}</div>'
     return f'<div class="registro">{h}</div>' if registro else h
 
 
