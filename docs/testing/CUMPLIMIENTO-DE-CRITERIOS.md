@@ -15,7 +15,7 @@ interrogado sobre cualquier test, defecto o herramienta.
 | G2 | Etiqueta de release creada antes de la prueba | ✅ | `v1.0-testing` (10/11/2026) y `v1.0-final` (29/11/2026, commit `e57a623`) |
 | G3 | CI en verde sobre la etiqueta | ✅ | Sobre `e57a623`: CI (8 min 26 s), Seguridad, Carga y CodeQL en verde, y Estabilidad con las 3 vueltas en verde. Enlaces en el [informe de ejecución](INFORME-DE-EJECUCION.md) |
 | G4 | Plan, matriz, informe de ejecución y registro de defectos entregados | ✅ | Este documento reúne los 8 entregables |
-| G5 | Seguimiento actualizado, con estado real y responsable | ⚠️ | El equipo usa **Trello** (la cátedra lo aceptó en lugar de Jira): una tarjeta por defecto (31, etiqueta *Defecto*) y las funcionalidades con su estado y responsable. Los **casos de prueba** no están uno por uno en Trello: viven en la [especificación de casos](ESPECIFICACION-DE-CASOS.md) |
+| G5 | Seguimiento actualizado, con estado real y responsable | ✅ | El equipo usa **Trello** (la cátedra lo aceptó en lugar de Jira). **Defectos:** una tarjeta por defecto (31, etiqueta *Defecto*). **Casos de prueba:** desde el 29/11/2026 hay una tarjeta por historia (37) en la lista «Casos de prueba (QA)», cada una con un checklist de sus casos (130 en total; 102 tildados = automatizados y pasan, 28 sin tildar = pasos manuales pendientes), responsable (Felipe Forte) y prioridad MoSCoW. El vínculo con la historia es la propia tarjeta |
 | G6 | Sin secretos en el historial | ✅ | gitleaks con reglas propias sobre los 287 commits de todas las ramas y los archivos actuales: sin hallazgos (29/11/2026). El incidente del 27/10/2026 (dos contraseñas) se resolvió con reescritura del historial. **No se pudo comprobar la rotación de las contraseñas viejas** ni se registró su fecha y responsable: ver el [incidente](../seguridad/INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md) |
 | G7 | Demo en vivo del flujo principal | ✅ | El equipo ensayó la demo y el desafío de heterogeneidad (confirmado el 29/11/2026). Guion en [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) |
 | G8 | Declaración de uso de IA completa | ⏳ | Falta la declaración de cada integrante: ver [USO-DE-IA.md](../consigna/USO-DE-IA.md) |
@@ -29,9 +29,9 @@ interrogado sobre cualquier test, defecto o herramienta.
 | Priorización MoSCoW por historia | ✅ | En la [matriz de trazabilidad](MATRIZ-DE-TRAZABILIDAD.md) |
 | Sin huecos en la trazabilidad (toda HU y todo criterio con al menos un caso) | ✅ | 37 historias y 130 casos (CP) en la [matriz](MATRIZ-DE-TRAZABILIDAD.md) y la [especificación](ESPECIFICACION-DE-CASOS.md). Las 66 clases de prueba que cita la matriz se verificaron una por una contra el código |
 | Al menos 40 % de casos negativos o de borde | ✅ | 57 de 130 = 44 % (el tipo lo clasificó una regla sobre el texto; el QA la revisa) |
-| 100 % de las HU ejecutadas y ≥ 95 % de criterios pasados | ⚠️ | Lo automatizado pasa completo. Las pruebas **manuales** se hicieron en parte (10/11/2026) y no están asignadas historia por historia: [informe de ejecución](INFORME-DE-EJECUCION.md), puntos 6 y 7 |
+| 100 % de las HU ejecutadas y ≥ 95 % de criterios pasados | ⚠️ | Lo automatizado pasa completo (102 de 130 casos). Quedan **28 casos «Parcial»** con pasos manuales sin ejecutar (HU-07, 08, 09, 18, 19, 24, 26 y 32); el 29/11/2026 se automatizó parte de ellos (`E2E-12` a `14`, `MAN-1` a `6`: ver el [informe de ejecución](INFORME-DE-EJECUCION.md), punto 6). Lo que queda: la asignación por capacidad en pantalla, el mapa y el horario desde el celular, la segunda visita fallida |
 | Al menos 5 escenarios críticos de punta a punta en el pipeline | ✅ | 11 flujos (E2E-1 a 11) con Playwright en el job «E2E y accesibilidad» |
-| Prueba del manual de usuario | ⚠️ | El manual de usuario se entrega aparte del repositorio y no se ejecutó una prueba de «seguirlo sin ayuda» |
+| Prueba del manual de usuario | ✅ | `MAN-1` a `MAN-6` (`e2e/tests/manual.spec.js`) siguen 6 tareas del manual usando **solo los textos que el manual nombra**: ingresar, seguir un pedido, anunciar mercadería, puntos de picking, comercios y depósitos y stock. 6 de 6 pasan: 0 defectos de documentación en esas tareas. Se comprobó que la prueba puede fallar (con un texto alterado, falla). **Límite:** cubre 6 tareas, no todas las del manual; la corre un navegador automático, no una persona nueva |
 | Prueba exploratoria | ✅ | Hecha por el equipo el 10/11/2026 (doble clic, concurrencia, sesión vencida, inyección en 13 pantallas): generó SES-01, EXP-01, EXP-02 y EXP-03 |
 | Responsive a 360, 768 y 1280 px; accesibilidad ≥ 90 y sin violaciones críticas | ✅ | axe en 8 pantallas y los tres anchos (WCAG 2.2 AA); Lighthouse 100 en las 9 pantallas medidas |
 
@@ -56,7 +56,7 @@ interrogado sobre cualquier test, defecto o herramienta.
 |---|---|---|---|
 | SOAP: respuesta válida, Fault de negocio, Fault técnico | Se mapea a la respuesta correcta; el Fault no llega crudo al usuario | `BancoClientTest.unPagoAprobadoDevuelveElCodigoDeAutorizacion`, `elFaultDeNegocioSeTraduceAUnRechazoConElMotivo`, `unRechazoNoCuentaComoFallaDelBanco` | ✅ |
 | SOAP o REST externo no responde en 5 s | Timeout, reintento acotado o circuit breaker, sin hilos colgados | `CircuitBreakerBancoTest` (8 casos), `BancoClientTest.unBancoQueNoRespondeDaNoDisponibleYAlTerceroAbreElCircuito`, `PagoServiceTest.siElBancoNoRespondeElPedidoNoSeConfirma`, `TransportistaServiceTest.siElTransportistaNoRespondeNoSeDeriva`; demo en vivo (3 fallas lentas y la cuarta al instante) | ✅ |
-| Se apaga el broker durante la demo y vuelve | No se pierden mensajes; se recupera solo | Bandeja de salida (ADR-063): `EnvioDeEstadosPendientesTest.conElBrokerCaidoTodoQuedaPendienteYNoSePropagaLaExcepcion` y prueba manual con Docker del 08/11/2026 | ⚠️ Sin prueba **automatizada** con un broker real; se muestra en vivo |
+| Se apaga el broker durante la demo y vuelve | No se pierden mensajes; se recupera solo | `scripts/testing/resiliencia-broker.sh` (29/11/2026): el tópico rechaza los envíos, se dan de alta 4 pedidos (201), 3 avisos quedan pendientes con 5 reintentos contados y al restaurar el timer los publica y llegan las 4 notificaciones; `EnvioDeEstadosPendientesTest.conElBrokerCaidoTodoQuedaPendienteYNoSePropagaLaExcepcion`; prueba manual del 08/11/2026 | ✅ (el script corre a mano, no en el CI) |
 | Mensaje duplicado | Se procesa una sola vez | `PedidoServiceTest.noSeSincronizaDosVecesNiUnoQueNoExiste` | ✅ |
 | Mensaje inválido o que falla N veces | Va a la cola de mensajes muertos (DLQ), con registro y reproceso | ADR-064: 5 intentos y `jms.queue.DLQ`; `NotificacionesServiciosTest.siNoSePuedeLeerElTextoVaALaDLQ`; `scripts/dlq.sh` para listar, reprocesar o descartar | ✅ |
 | Falla a mitad de una operación transaccional | Rollback completo; outbox o compensación documentada | [TRANSACCIONES.md](../arquitectura/TRANSACCIONES.md) y ADR-063 (el aviso se guarda en la misma transacción) | ✅ |
@@ -70,8 +70,8 @@ interrogado sobre cualquier test, defecto o herramienta.
 La matriz completa, con el estado CUMPLE / NO CUMPLE / NO VERIFICABLE / NO APLICA de cada prueba, está en el
 [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md). Resumen de la corrida del 29/11/2026: ZAP baseline y ZAP API con **0 alertas
 High y 0 fallas** (las advertencias están justificadas una por una), OSV-Scanner sin vulnerabilidades, Trivy y gitleaks en verde, y
-escaneo del historial completo sin hallazgos. Dos límites: los formularios JSF no tienen prueba automatizada de inyección (NO
-VERIFICABLE) y la rotación de las contraseñas del incidente no se pudo comprobar.
+escaneo del historial completo sin hallazgos. Los formularios JSF tienen desde el 29/11/2026 pruebas de inyección en un navegador real (`SEG-7` a `SEG-9`: depósito, punto de picking y login). Un límite: la
+rotación de las contraseñas del incidente no se pudo comprobar.
 
 ## 6. Eje E: inteligencia artificial (10 %)
 
@@ -88,8 +88,10 @@ corregido en el código y a la espera de que SonarCloud lo confirme. Detalle en 
 
 ## 8. Lo que falta, dicho sin adornos
 
-1. La declaración de uso de IA de cada integrante (G8).
-2. Confirmar en SonarCloud que SON-08 desapareció, con el próximo análisis de `main`.
-3. Registrar la fecha y el responsable de la rotación de las claves expuestas.
-4. Pruebas manuales que siguen sin ejecutar (lista en el informe de ejecución, punto 7) y una prueba del manual de usuario.
-5. Una prueba automatizada del corte del broker con un broker real (hoy se muestra en vivo).
+1. **La declaración de uso de IA de Florencia, Facundo y Juan (G8).** Hay una [plantilla de 5 preguntas](../consigna/PLANTILLA-DECLARACION-IA.md) con lo que dice Git de cada uno.
+2. **Confirmar en SonarCloud que SON-08 desapareció**, con el próximo análisis de `main`.
+3. **Fecha y responsable de la rotación de las claves expuestas.** Solo se pudo comprobar que ya no están en el repositorio.
+4. **28 casos con pasos manuales sin ejecutar** (lista en el informe de ejecución, punto 7).
+5. **IA:** el etiquetado con una respuesta real del modelo (falta saldo en la cuenta) y la confirmación del plan de IA por el equipo.
+6. **Integración por repositorio con Testcontainers:** las pruebas de integración usan el sistema real levantado con compose, no un contenedor por repositorio.
+7. **Las pruebas nuevas del 29/11 todavía no corrieron en el CI** (17 de punta a punta y el script del broker pasan en local): se verifican con el próximo push.

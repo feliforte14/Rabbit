@@ -22,6 +22,13 @@ uno. El PDF único que se sube a Teams (`Clase15_Grupo<N>_<Dominio>_Testing.pdf`
 portada, el índice con números de página, el resumen ejecutivo y los anexos (enlaces y capturas de `evidencia/`) en
 `~/Desktop/Clase15_Grupo9_Logistica_Testing.pdf`.
 
+## Pruebas agregadas el 29/11/2026
+
+- `e2e/tests/pendientes.spec.js`: E2E-12 a 14 (lo que figuraba «sin ejecutar») y SEG-7 a 9 (inyección en formularios JSF).
+- `e2e/tests/manual.spec.js`: MAN-1 a 6, la prueba del manual de usuario.
+- `scripts/testing/resiliencia-broker.sh`: el corte del broker con un broker real (a mano, no está en el CI).
+- Detalle y resultados en el [informe de ejecución](INFORME-DE-EJECUCION.md), punto 6.
+
 ## Reglas de este directorio
 
 - Los números salen de corridas reales del CI sobre el commit `e57a623` (29/11/2026), al que apunta la etiqueta `v1.0-final`. Después de

@@ -21,7 +21,7 @@ Evidencia (corridas sobre `e57a623`):
 | API (Newman) | 50 requests | 71 aserciones, todas | 0 | 0 | Colección en `docs/pruebas/` |
 | Contrato REST (Schemathesis) | 847 casos generados | 847 | 0 | 0 | 6 omitidos por la propia herramienta; semilla fija (ver CON-02 y TST-01) |
 | Contrato SOAP (WSDL) | Job «Contrato (OpenAPI y WSDL)» | pasa | 0 | 0 | |
-| Punta a punta (Playwright) | 25 | 25 | 0 | 0 | 11 flujos (E2E-1 a 11), 6 de seguridad (SEG-1 a 6) y 8 pantallas con axe |
+| Punta a punta (Playwright) | 25 en el CI de `e57a623` | 25 | 0 | 0 | 11 flujos (E2E-1 a 11), 6 de seguridad (SEG-1 a 6) y 8 pantallas con axe. **Se sumaron 17 pruebas el 29/11/2026** (E2E-12 a 14, SEG-7 a 9 y las 6 del manual de usuario, MAN-1 a 6): pasan en local (17 de 17) y entran al CI con el próximo push |
 | Accesibilidad (axe) | 8 pantallas | 8 | 0 | 0 | El CI corta ante cualquier violación (WCAG 2.2 AA) |
 | Seguridad automatizada | ZAP baseline, ZAP API activo, Trivy, OSV, gitleaks, CodeQL | todas | 0 | 0 | Detalle en el [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md) |
 | Manual / exploratoria | **Parcial** (10/11/2026) | — | — | — | Ver el punto 6 |
@@ -75,7 +75,7 @@ expresión regular anterior para comparar sus resultados con los del código nue
 vulnerabilidades), porque SonarCloud no mide cobertura de JavaScript y un cambio de versión de la carpeta contaba 1330 líneas como código
 nuevo sin cobertura. La cobertura de la capa de negocio (punto 2) la mide JaCoCo y no cambia. El Quality Gate por defecto de SonarCloud evalúa el
 código nuevo, y por eso salía verde en cada PR aunque el proyecto tuviera issues viejos: por eso también se mide el proyecto completo.
-*(Adjuntar la captura del tablero de SonarCloud, que los criterios piden como evidencia.)*
+Captura del tablero de SonarCloud (Quality Gate aprobado), pedida como evidencia: [docs/testing/evidencia/sonarcloud-quality-gate-2026-11-29.jpg](evidencia/sonarcloud-quality-gate-2026-11-29.jpg), con las del CI y de Estabilidad en la misma carpeta.
 
 ## 5. Rendimiento, accesibilidad y estabilidad
 
@@ -128,17 +128,32 @@ Se hicieron el 10/11/2026 contra el sistema levantado con Docker; los pasos est�
   lo devolvió a su cola (ver H1).
 - **Demo en vivo y desafío de heterogeneidad:** el equipo confirmó el 29/11/2026 que ensayó ambos.
 
+### Lo que antes figuraba como «sin ejecutar» y se automatizó el 29/11/2026
+
+Se corrió contra el sistema levantado con Docker (local; todavía no en el CI). Archivos: `e2e/tests/pendientes.spec.js`, `e2e/tests/manual.spec.js` y `scripts/testing/resiliencia-broker.sh`.
+
+| Antes sin ejecutar | Prueba | Resultado |
+|---|---|---|
+| Alta de depósito y de stock por pantalla, con el peso visible (FLUJO 2.2 y 10.1) | `E2E-12` | Pasa |
+| Alta de un repartidor y cambio de su capacidad (FLUJO 2.3 y 10.2, la parte de pantalla) | `E2E-13` | Pasa |
+| Punto de picking del comercio y su stock de solo lectura (FLUJO 3) | `E2E-14` | Pasa |
+| Inyección SQL, XSS, expresión EL y texto de 6000 caracteres en formularios JSF (criterio SEC 5, estaba NO VERIFICABLE) | `SEG-7` (6 cargas en el alta de depósito), `SEG-8` (punto de picking) y `SEG-9` (login) | 8 de 8 pasan: nada se ejecuta, no hay error 500 y el texto enorme se rechaza con un mensaje |
+| Prueba del manual de usuario (criterio del Eje A) | `MAN-1` a `MAN-6`: ingresar (2.1), seguir un pedido (4.1), anunciar mercadería (5.3), puntos de picking (5.4), comercios (7.7) y depósitos y stock (7.8), usando solo los textos que nombra el manual | 6 de 6 pasan: no hay defectos de documentación en esas tareas. Se comprobó que la prueba puede fallar: con un texto alterado a propósito, falla |
+| Apagar el broker de verdad (criterio del Eje C) | `scripts/testing/resiliencia-broker.sh`: pausa las 3 suscripciones del tópico y le pone un límite de 1 byte (el envío falla), da de alta 4 pedidos y restaura | Pasa: los 4 pedidos se crearon (201), 3 avisos quedaron pendientes con 5 reintentos contados, al restaurar los publicó el timer y llegaron las 4 notificaciones |
+
+Las 42 pruebas E2E (25 existentes y 17 nuevas) se corrieron **3 veces seguidas en local**, la primera sobre la semilla limpia y las otras dos sobre la base ya usada: **42 de 42 las tres veces**, sin pruebas inestables.
+
 ## 7. Qué falta ejecutar y límites honestos
 
-- **Pruebas manuales** que siguen sin ejecutar: la alta de stock y de recepciones por pantalla (2.2 y 2.3), los puntos de picking del comercio (3),
-  peso y capacidad del vehículo (10.1 y 10.2), el mapa y el horario estimado desde el celular (10.4 y 12.5), la segunda visita fallida y apagar el
-  broker de verdad para la cola de mensajes muertos (hay prueba manual del 08/11).
-- **Resiliencia con el broker, de punta a punta:** no hay una prueba **automatizada** con un broker real que lo apague y lo vuelva a levantar; se
-  muestra en vivo en la demo.
-- **Formularios JSF:** inyección y XSS a mano (la API ya está cubierta por pruebas automatizadas).
+- **Pruebas manuales** que siguen sin ejecutar: la asignación de dos pedidos al mismo vehículo según la capacidad (10.2; la regla está cubierta por
+  `CapacidadRepartidorTest` y `AsignacionPorCapacidadTest`, pero no hay una prueba de pantalla), el mapa y el horario estimado desde el celular
+  (10.4 y 12.5) y la segunda visita fallida. Son los 28 casos «Parcial» de la [especificación](ESPECIFICACION-DE-CASOS.md).
+- **Resiliencia con el broker:** el script `resiliencia-broker.sh` la prueba con un broker real, pero corre a mano y **no está en el CI**.
+- **Formularios JSF:** inyección y XSS probados en el alta de depósito, el punto de picking y el login (SEG-7 a 9) y a mano en 13 pantallas
+  (10/11/2026). Las demás pantallas no tienen una prueba automatizada propia.
 - **IA:** el gateway se probó con un servidor HTTP propio y con la API real en modo fallback (26/11/2026, sin saldo en la cuenta);
   **no se probó una respuesta real de Claude** (ver [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md)).
-- **Captura del Quality Gate de SonarCloud** y confirmación de SON-08 tras el próximo análisis (punto 4).
+- **Confirmación de SON-08** en SonarCloud tras el próximo análisis de `main` (punto 4).
 
 ## 8. Conclusión
 

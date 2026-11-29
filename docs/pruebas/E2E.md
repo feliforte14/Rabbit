@@ -28,6 +28,13 @@ todo lo demás se hace por la pantalla.
 | E2E-9 | Personal, repartidor y cualquiera | La etiqueta lleva un QR a `escaneo.xhtml`: sin sesión abre el seguimiento; el repartidor del pedido marca el retiro y queda en camino (ADR-056). |
 | E2E-10 | Cualquiera | Cada pantalla declara su ícono y responde 200, así el navegador no pide `/favicon.ico` (OBS-01). |
 | E2E-11 | Personal | Indicadores carga con las calificaciones y la clasificación de comentarios por IA, sin la página de error. |
+| E2E-12 | Personal | Registra un depósito y le carga stock con su peso por pantalla (FLUJO 2.2 y 10.1); el peso se ve en la tabla. |
+| E2E-13 | Personal | Registra un repartidor con su capacidad y después la cambia (FLUJO 2.3 y 10.2). |
+| E2E-14 | Comercio | Agrega un punto de picking y ve su stock sin poder editarlo (FLUJO 3). |
+| SEG-7 | Personal | Seis cargas (`<img onerror>`, `<script>`, SQL, SQL con OR, expresión EL y 6000 caracteres) en el alta de depósito: no se ejecuta nada, no hay error 500 y el texto enorme se rechaza con un mensaje. |
+| SEG-8 | Comercio | HTML en el nombre de un punto de picking: se guarda como texto y no se ejecuta. |
+| SEG-9 | Cualquiera | Login con inyección SQL: no entra y no muestra detalles internos. |
+| MAN-1 a MAN-6 | Varios | **Prueba del manual de usuario** (`manual.spec.js`): cada prueba sigue una tarea del manual usando solo los textos que el manual nombra. Si el manual y la pantalla no coinciden, falla y es un defecto de documentación. |
 
 ## Accesibilidad y responsive (bloquean el CI)
 

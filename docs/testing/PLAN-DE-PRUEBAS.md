@@ -34,12 +34,13 @@ ActiveMQ Artemis, API REST, SOAP y vistas JSF). Versión probada: etiqueta `v1.0
 | Integración | REST Assured (`*IT`) contra el sistema levantado con `docker compose` (base PostgreSQL y broker Artemis reales) | Job «Compose, integración y Newman» | API REST, SOAP, seguridad, errores, pertenencia (51 pruebas) |
 | API | Postman + Newman, colección versionada en el repo | Mismo job | 50 requests y 71 aserciones |
 | Contrato | Schemathesis (OpenAPI) y `scripts/contrato/soap.py` (WSDL) | Job «Contrato» | Respuestas contra `openapi.yaml` y los WSDL publicados |
-| Punta a punta | Playwright | Job «E2E y accesibilidad» | 11 flujos (E2E-1 a 11) y 6 de seguridad (SEG-1 a 6) |
+| Punta a punta | Playwright | Job «E2E y accesibilidad» | 11 flujos (E2E-1 a 11) y 6 de seguridad (SEG-1 a 6); desde el 29/11/2026 también E2E-12 a 14, SEG-7 a 9 (inyección en formularios) y MAN-1 a 6 (prueba del manual de usuario) |
 | Accesibilidad | axe + Lighthouse | Mismo job | axe en 8 pantallas (WCAG 2.2 AA) y Lighthouse en 9 |
 | Mutación | PIT (pitest) | Job «Mutación» (en `main` o a mano) | Calidad de las pruebas del dominio |
 | Análisis estático | SonarCloud + CodeQL | CI | Quality Gate, vulnerabilidades, duplicación |
 | Seguridad | OSV-Scanner, Trivy, ZAP baseline y ZAP API activo, gitleaks | Workflow «Seguridad» y job «Secretos» | Ver [INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) |
 | Rendimiento | k6 | Workflow «Carga» | 50 usuarios, 5 minutos |
+| Resiliencia del broker | `scripts/testing/resiliencia-broker.sh` | A mano, contra el compose (no está en el CI) | El tópico rechaza los envíos: los avisos quedan pendientes y salen solos al restaurarlo |
 | Estabilidad | La suite del CI corrida 3 veces | Workflow «Estabilidad» | Pruebas inestables (flaky) |
 | Exploratoria y manual | Guion en [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) | A mano | Flujos de la demo y casos sin automatizar |
 

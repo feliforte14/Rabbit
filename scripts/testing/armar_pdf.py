@@ -52,7 +52,7 @@ EVIDENCIA = [
 ]
 
 # franjas de cifras de la página 2 (todas medidas sobre v1.0-final, 29/11/2026)
-FRANJA_1 = [("Historias", "37"), ("Criterios", "130"), ("Casos de prueba", "130"), ("Unitarias", "1281"), ("Integración", "51"), ("Punta a punta", "25"), ("Defectos", "31")]
+FRANJA_1 = [("Historias", "37"), ("Criterios", "130"), ("Casos de prueba", "130"), ("Unitarias", "1281"), ("Integración", "51"), ("E2E: CI + nuevas", "25 + 17"), ("Defectos", "31")]
 FRANJA_2 = [("Cobertura", "98,2 %"), ("Mutación", "88,5 %"), ("p95 en carga", "73 ms"), ("Quality Gate", "OK"), ("Accesibilidad", "100"), ("Estabilidad", "3 / 3"), ("Abiertos", "0")]
 
 CSS = """
