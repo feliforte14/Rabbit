@@ -3,9 +3,67 @@
 La consigna (Sección 9) permite usar IA generativa como asistente y pide
 declarar qué se usó y para qué en cada entrega obligatoria.
 
-> **Estado:** la parte común está escrita y verificada contra el repositorio. **Falta la declaración de cada integrante** (tabla de
+> **Estado:** la declaración general del equipo está escrita y verificada contra el repositorio. **Falta la declaración de cada integrante** (tabla de
 > la sección «Declaración por integrante»): cada uno escribe lo suyo, con honestidad. Una afirmación de la IA sin test ejecutado ni
 > evidencia se toma como NO VERIFICABLE.
+
+## Declaración general del equipo
+
+El equipo del Grupo 9 (Felipe Forte, Florencia Ayala, Facundo Larghero y Juan Aragón) declara que usó inteligencia artificial generativa
+como **asistente** durante toda la cursada y en todo el desarrollo de Rabbit: desde el diseño hasta las pruebas y la documentación.
+Esta declaración cuenta cómo la usamos, para qué y con qué límites. La IA aceleró el trabajo; **las decisiones, la revisión y la
+responsabilidad por el resultado son del equipo**.
+
+### Qué herramienta y cuánta presencia
+
+La herramienta principal fue **Claude Code (Anthropic)**. La presencia es visible y verificable en el historial público del repositorio
+(29/11/2026): de 309 commits, 247 llevan el trailer `Co-Authored-By` de Claude y 35 tienen a Claude como autor. No la ocultamos: figura
+commit por commit.
+
+### Para qué la usamos, por etapas
+
+| Etapa | Cómo ayudó la IA | Qué quedó del lado del equipo |
+|---|---|---|
+| Diseño y arquitectura | Proponer alternativas y señalar sus costos | Elegir. Cada decisión está en un ADR con contexto, alternativas descartadas y consecuencias (73 ADR en [DECISIONES.md](../arquitectura/DECISIONES.md)) |
+| Implementación | Escribir componentes, API REST, integración SOAP, mensajería y vistas | Revisar cada cambio y poder explicarlo |
+| Pruebas | Generar tests unitarios, de integración, de contrato, de punta a punta y de carga | Decidir qué se prueba, leer los resultados y tomar los fallos como defectos reales |
+| Seguridad | Revisar el código con criterio defensivo y proponer correcciones | Verificar con herramientas (ZAP, gitleaks, OSV) y registrar lo que no se pudo verificar |
+| Documentación | Redactar y ordenar la documentación funcional, técnica y de testing | Contrastar cada número y cada afirmación con el código y el CI |
+
+### Cómo nos aseguramos de entender lo que aplicamos
+
+1. **Cada cambio se revisa y se mide.** Pasa por el CI, que exige tests, cobertura de la capa de negocio (≥ 80 % de líneas y ≥ 70 % de ramas),
+   mutación (PIT ≥ 60 %), análisis estático y seguridad; y un workflow aparte (Estabilidad) repite la suite 3 veces para detectar pruebas
+   inestables. Si algo falla, se corrige antes de dar el cambio por bueno.
+2. **La IA propone y el equipo decide.** Cuando la IA se equivocó, las mediciones lo mostraron y se corrigió (ver «Casos en que la IA se
+   equivocó»). Las decisiones de diseño tienen su ADR, que es donde se explica el porqué.
+3. **Una afirmación de la IA sin test ejecutado ni evidencia se toma como NO VERIFICABLE**, como piden los criterios de la cátedra. Lo que no
+   pudimos comprobar lo escribimos como tal: la respuesta real del modelo de IA del producto, la rotación de las contraseñas del incidente del
+   27/10 y varias pruebas manuales.
+4. **Cada integrante tiene que poder defender su parte**: qué hace el código, por qué se eligió esa solución frente a las alternativas, cómo
+   se prueba y qué pasa si falla. Si no se puede explicar, no cuenta como hecho.
+5. **Usamos la IA para entender, no para saltear el entendimiento.** Pedirle una explicación, una alternativa o una revisión es válido; copiar un resultado
+   que no se entiende, no.
+
+### Contenidos de la cursada que se aplicaron y que cada integrante debe poder explicar
+
+| Contenido | Dónde está aplicado | Qué se tiene que poder explicar |
+|---|---|---|
+| Arquitectura en capas y componentes | [ARQUITECTURA.md](../arquitectura/ARQUITECTURA.md): presentación, negocio y datos | Por qué la vista no ve entidades JPA y dónde viven las reglas |
+| Patrón State | `Confirmado`, `EnCamino`, `Cancelado` y el resto de los estados del pedido (`pedidos/datos/model`) | Cómo una transición inválida llega a un 409 (`TransicionesInvalidasDevuelven409Test`) |
+| Transacciones y consistencia | [TRANSACCIONES.md](../arquitectura/TRANSACCIONES.md) y ADR-063 (bandeja de salida) | Por qué el aviso se guarda en la misma transacción que el cambio de estado |
+| Mensajería y resiliencia | Cola y tópico JMS, DLQ (ADR-064), circuito del banco (`CircuitBreakerBanco`) | Qué pasa si el broker o el banco se caen, y cómo se recupera el sistema |
+| Integración SOAP | `BancoClient` y el banco legado simulado | Cómo se traduce un Fault de negocio y por qué se rechazan las entidades externas (XXE) |
+| API REST | `Idempotency-Key`, ETag con 412, Problem Details (`ApiRestIT`) | Qué garantiza cada cabecera y qué código devuelve cada error |
+| Seguridad | [INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) (OWASP ASVS y API Top 10) | Qué es BOLA, por qué no usamos JWT (ADR-067) y cómo se limita la fuerza bruta |
+| Testing y calidad | [Plan de pruebas](../testing/PLAN-DE-PRUEBAS.md) y [informe de ejecución](../testing/INFORME-DE-EJECUCION.md) | Qué mide la cobertura, qué agrega la mutación y por qué una prueba inestable es un problema |
+| IA dentro del producto | `integracion.ia` (ADR-066 y 073) | Por qué la salida del modelo se valida contra una lista cerrada y qué pasa si el proveedor no responde |
+
+### Lo que no hicimos ni afirmamos
+
+- No afirmamos haber probado el etiquetado con una respuesta real del modelo (falta saldo en la cuenta): ver [PRUEBAS-DE-IA.md](../testing/PRUEBAS-DE-IA.md).
+- No damos por rotadas las contraseñas del incidente de seguridad del 27/10/2026: solo comprobamos que ya no están en el repositorio.
+- Cada integrante completa abajo su declaración individual. Mientras no lo haga, figura como pendiente.
 
 ## Declaración por integrante
 

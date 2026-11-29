@@ -126,6 +126,7 @@ img { max-width: 100%; }
 .chip { display: inline-block; background: var(--acento); color: #fff; font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; padding: 2px 9px; border-radius: 10px; margin-bottom: 3px; }
 .registro td:first-child, .registro th:first-child { min-width: 54px; overflow-wrap: normal; }
 .registro td:nth-child(2) { min-width: 100px; font-size: 7pt; overflow-wrap: normal; }
+.seccion:not(.apaisada) td:first-child { min-width: 80px; overflow-wrap: normal; }
 .apaisada table { font-size: 7.8pt; }
 .apaisada td:first-child, .apaisada th:first-child { min-width: 46px; overflow-wrap: normal; }
 figure { margin: 8px 0 12px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 78mm; width: auto; display: block; }
