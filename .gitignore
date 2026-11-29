@@ -21,3 +21,6 @@ e2e/node_modules/
 # Salidas de las pruebas de seguridad locales (docs/seguridad/PRUEBAS-DE-SEGURIDAD.md)
 zap/
 resultado-seguridad.json
+
+__pycache__/
+*.pyc
