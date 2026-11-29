@@ -12,7 +12,7 @@ uno. El PDF único que se sube a Teams (`Clase15_Grupo<N>_<Dominio>_Testing.pdf`
 | 4 | Informe de ejecución | [INFORME-DE-EJECUCION.md](INFORME-DE-EJECUCION.md) | Con los números del CI sobre `e57a623` (29/11/2026), Estabilidad incluida; falta la captura del Quality Gate y confirmar SON-08 en SonarCloud |
 | 5 | Registro de defectos | [REGISTRO-DE-DEFECTOS.md](REGISTRO-DE-DEFECTOS.md) | Los 31 defectos con el enlace de su tarjeta de Trello (el equipo no usa Jira); falta confirmar severidades y SON-08 |
 | 6 | Informe de seguridad | [../seguridad/INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) | Hecho; corrida de ZAP del 29/11/2026 y escaneo del historial incluidos |
-| 7 | Declaración y plan de IA | [../consigna/USO-DE-IA.md](../consigna/USO-DE-IA.md) | **Pendiente**: falta la declaración de cada integrante (en borrador) |
+| 7 | Declaración y plan de IA | [../consigna/USO-DE-IA.md](../consigna/USO-DE-IA.md) | Declaración única del grupo; el plan de IA queda como propuesta a confirmar |
 | 7b | Pruebas de la IA | [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md) | Hecho; el etiquetado con respuesta real del modelo está sin probar |
 | 8 | Lecciones aprendidas | [LECCIONES-APRENDIDAS.md](LECCIONES-APRENDIDAS.md) | Redactado; el equipo revisa la interpretación |
 

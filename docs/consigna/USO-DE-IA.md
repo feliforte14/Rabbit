@@ -3,9 +3,8 @@
 La consigna (Sección 9) permite usar IA generativa como asistente y pide
 declarar qué se usó y para qué en cada entrega obligatoria.
 
-> **Estado:** la declaración general del equipo está escrita y verificada contra el repositorio. **Falta la declaración de cada integrante** (tabla de
-> la sección «Declaración por integrante»): cada uno escribe lo suyo, con honestidad. Una afirmación de la IA sin test ejecutado ni
-> evidencia se toma como NO VERIFICABLE.
+> **Declaración única del Grupo 9.** Es una sola declaración para todo el grupo y vale para los cuatro integrantes: Felipe Forte, Florencia
+> Ayala, Facundo Larghero y Juan Aragón. Una afirmación de la IA sin test ejecutado ni evidencia se toma como NO VERIFICABLE.
 
 ## Declaración general del equipo
 
@@ -63,16 +62,12 @@ commit por commit.
 
 - No afirmamos haber probado el etiquetado con una respuesta real del modelo (falta saldo en la cuenta): ver [PRUEBAS-DE-IA.md](../testing/PRUEBAS-DE-IA.md).
 - No damos por rotadas las contraseñas del incidente de seguridad del 27/10/2026: solo comprobamos que ya no están en el repositorio.
-- Cada integrante completa abajo su declaración individual. Mientras no lo haga, figura como pendiente.
 
-## Declaración por integrante
+## Quién la presenta y cómo se redactó
 
-| Integrante | Herramientas de IA usadas | Para qué | Qué validó a mano | Qué descartó o corrigió | Estado |
-|---|---|---|---|---|---|
-| Felipe Forte (QA) | Claude Code (Anthropic, modelo Claude Sonnet 5.5) | Implementación y revisión de código, tests, documentación de testing, lectura de los resultados del CI y de SonarCloud (ver el detalle abajo) | Cada número del informe de ejecución contra la corrida real del CI y la API de SonarCloud; el escaneo de secretos; el estado del Trello | Ver «Casos en que la IA se equivocó» | Escrita; el integrante la confirma |
-| Florencia Ayala | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
-| Facundo Larghero | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
-| Juan Aragón | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
+La presenta el **Grupo 9 completo** como declaración única. La redactó el QA (Felipe Forte) con Claude Code a partir de lo verificable en el
+repositorio, el CI y el tablero; las herramientas, los usos y los límites que figuran valen para todo el equipo, y los cuatro integrantes
+responden por ella en la instancia oral.
 
 **Qué dice el historial de Git** (29/11/2026): 309 commits en total; 247 llevan el trailer `Co-Authored-By` de Claude y 35 tienen a
 Claude como autor. Todo test generado con IA lo revisó y lo firmó (autor en Git) un integrante, que tiene que poder explicarlo.

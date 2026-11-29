@@ -224,7 +224,7 @@ def indice(paginas):
              ("QA responsable", "Felipe Forte"),
              ("Fuente versionada", "<code>docs/testing/</code> y <code>scripts/testing/armar_pdf.py</code> en el repositorio"),
              ("Seguimiento", 'Trello: <a href="https://trello.com/b/9RM3cIkR/rabbit">trello.com/b/9RM3cIkR/rabbit</a> (aceptado por la cátedra en lugar de Jira)'),
-             ("Pendientes declarados", "Declaración de IA de Florencia, Facundo y Juan · confirmar SON-08 en SonarCloud · fecha y responsable de la rotación de claves")]
+             ("Pendientes declarados", "Confirmar SON-08 en SonarCloud · fecha y responsable de la rotación de claves · 28 casos con pasos manuales sin ejecutar")]
     filas = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in datos)
     return f"""<section class="pagina"><div class="encabezado">Grupo 9 · Lunes TM · Desarrollo de Aplicaciones II (3.4.218) · UADE · 2.º cuatrimestre 2026</div>
 <table class="dato"><tr><th style="width:22%">Dato</th><th>Valor</th></tr>{filas}</table>
