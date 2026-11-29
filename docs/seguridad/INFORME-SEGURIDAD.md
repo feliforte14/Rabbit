@@ -50,7 +50,7 @@ aplica (no hay app móvil nativa en este alcance).
   conexiones a otros sitios, plugins, formularios hacia afuera y iframes.
   Regla `10055` en `WARN` en `.zap/reglas.tsv`.
 
-**Corrida del 29/11/2026 sobre `e57a623`** (workflow Seguridad en verde): ZAP baseline con **0 alertas High y 0 fallas**,
+**Corrida del 29/11/2026 sobre `029594d`** (workflow Seguridad en verde): ZAP baseline con **0 alertas High y 0 fallas**,
 59 reglas que pasan y 9 advertencias (`10015`, `10027`, `10031`, `10049`, `10055`, `10109`, `10111`, `10112` y `90004`, todas
 justificadas en la tabla de abajo; la `10055` es el CSP Medium de arriba); ZAP API activo y autenticado con **0 fallas**,
 119 reglas que pasan y 1 advertencia (`100001`, también justificada). OSV-Scanner: sin vulnerabilidades conocidas. Trivy sobre la

@@ -40,7 +40,7 @@ ActiveMQ Artemis, API REST, SOAP y vistas JSF). Versión probada: etiqueta `v1.0
 | Análisis estático | SonarCloud + CodeQL | CI | Quality Gate, vulnerabilidades, duplicación |
 | Seguridad | OSV-Scanner, Trivy, ZAP baseline y ZAP API activo, gitleaks | Workflow «Seguridad» y job «Secretos» | Ver [INFORME-SEGURIDAD.md](../seguridad/INFORME-SEGURIDAD.md) |
 | Rendimiento | k6 | Workflow «Carga» | 50 usuarios, 5 minutos |
-| Resiliencia del broker | `scripts/testing/resiliencia-broker.sh` | A mano, contra el compose (no está en el CI) | El tópico rechaza los envíos: los avisos quedan pendientes y salen solos al restaurarlo |
+| Resiliencia del broker | `scripts/testing/resiliencia-broker.sh` | Job «E2E y accesibilidad» del CI (también a mano, contra el compose) | El tópico rechaza los envíos: los avisos quedan pendientes y salen solos al restaurarlo |
 | Estabilidad | La suite del CI corrida 3 veces | Workflow «Estabilidad» | Pruebas inestables (flaky) |
 | Exploratoria y manual | Guion en [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) | A mano | Flujos de la demo y casos sin automatizar |
 

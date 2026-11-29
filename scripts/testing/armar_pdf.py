@@ -46,13 +46,13 @@ SECCIONES = [
 ]
 
 EVIDENCIA = [
-    ("sonarcloud-quality-gate-2026-11-29.jpg", "Figura 1 · SonarCloud: Quality Gate aprobado («Passed: All conditions passed»), 225 issues abiertos y 0,7 % de duplicación. Captura del 29/11/2026."),
-    ("ci-e57a623-2026-11-29.jpg", "Figura 2 · GitHub Actions: workflow CI sobre el commit e57a623 (rama main), éxito en 8 min 26 s, con los jobs de build, SonarCloud, secretos, compose, contrato y E2E."),
-    ("estabilidad-e57a623-2026-11-29.jpg", "Figura 3 · GitHub Actions: workflow Estabilidad sobre e57a623, las 3 vueltas del CI y la comparación en verde (13 min 6 s): 0 pruebas inestables."),
+    ("sonarcloud-quality-gate-2026-11-29.jpg", "Figura 1 · SonarCloud: Quality Gate aprobado («Passed: All conditions passed»), 224 issues abiertos y 0,7 % de duplicación, con el análisis posterior a la corrección de SON-08. Captura del 29/11/2026."),
+    ("ci-029594d-2026-11-29.jpg", "Figura 2 · GitHub Actions: workflow CI sobre el commit 029594d (rama main), éxito en 6 min 25 s, con los jobs de build, SonarCloud, secretos, compose, contrato y E2E (42 pruebas de punta a punta)."),
+    ("estabilidad-029594d-2026-11-29.jpg", "Figura 3 · GitHub Actions: workflow Estabilidad sobre 029594d, las 3 vueltas del CI (con las pruebas nuevas) y la comparación en verde (16 min 48 s): 0 pruebas inestables."),
 ]
 
-# franjas de cifras de la página 2 (todas medidas sobre v1.0-final, 29/11/2026)
-FRANJA_1 = [("Historias", "37"), ("Criterios", "130"), ("Casos de prueba", "130"), ("Unitarias", "1281"), ("Integración", "51"), ("E2E: CI + nuevas", "25 + 17"), ("Defectos", "31")]
+# franjas de cifras de la página 2 (medidas sobre 029594d, 29/11/2026)
+FRANJA_1 = [("Historias", "37"), ("Criterios", "130"), ("Casos de prueba", "130"), ("Unitarias", "1281"), ("Integración", "51"), ("Punta a punta", "42"), ("Defectos", "31")]
 FRANJA_2 = [("Cobertura", "98,2 %"), ("Mutación", "88,5 %"), ("p95 en carga", "73 ms"), ("Quality Gate", "OK"), ("Accesibilidad", "100"), ("Estabilidad", "3 / 3"), ("Abiertos", "0")]
 
 CSS = """
@@ -220,7 +220,7 @@ def indice(paginas):
         '<div class="caja fin"><b>CON-02</b><span>defecto, si hay</span></div>']))
     datos = [("Documento", "Plan, matriz, casos, informes de ejecución y de seguridad, registro de defectos, declaración de IA y lecciones aprendidas (entregables del QA)"),
              ("Estándares", "ISO/IEC/IEEE 29119-3 (documentación de pruebas) · Gherkin para los criterios · OWASP ASVS 5.0 y API Security Top 10 para la seguridad"),
-             ("Versión probada", f"Etiqueta <code>v1.0-final</code> · commit <code>{commit()}</code> · {date.today().strftime('%d/%m/%Y')}"),
+             ("Versión probada", f"Etiqueta <code>v1.0-final</code> (commit <code>{commit()}</code>); el CI y las pruebas corrieron sobre <code>029594d</code> y la etiqueta suma solo documentación · {date.today().strftime('%d/%m/%Y')}"),
              ("QA responsable", "Felipe Forte"),
              ("Fuente versionada", "<code>docs/testing/</code> y <code>scripts/testing/armar_pdf.py</code> en el repositorio"),
              ("Seguimiento", 'Trello: <a href="https://trello.com/b/9RM3cIkR/rabbit">trello.com/b/9RM3cIkR/rabbit</a> (aceptado por la cátedra en lugar de Jira)'),
@@ -251,11 +251,11 @@ def anexos():
         ("Tablero de seguimiento (Trello)", "https://trello.com/b/9RM3cIkR/rabbit"),
         ("SonarCloud (proyecto feliforte14_Rabbit)", "https://sonarcloud.io/project/overview?id=feliforte14_Rabbit"),
         ("Colección de Postman", f"{REPO}/blob/main/docs/pruebas/Rabbit.postman_collection.json"),
-        ("CI sobre v1.0-final", f"{REPO}/actions/runs/46264204980"),
-        ("Seguridad (ZAP, Trivy, OSV, gitleaks)", f"{REPO}/actions/runs/46264205091"),
-        ("Carga (k6)", f"{REPO}/actions/runs/46264204973"),
-        ("CodeQL", f"{REPO}/actions/runs/46264204984"),
-        ("Estabilidad (3 vueltas)", f"{REPO}/actions/runs/46265074170"),
+        ("CI sobre v1.0-final", f"{REPO}/actions/runs/46271926506"),
+        ("Seguridad (ZAP, Trivy, OSV, gitleaks)", f"{REPO}/actions/runs/46271926533"),
+        ("Carga (k6)", f"{REPO}/actions/runs/46271926532"),
+        ("CodeQL", f"{REPO}/actions/runs/46271926927"),
+        ("Estabilidad (3 vueltas)", f"{REPO}/actions/runs/46272639367"),
         ("Pruebas de contrato", f"{REPO}/blob/main/docs/pruebas/CONTRATO.md"),
         ("Pruebas de punta a punta", f"{REPO}/blob/main/docs/pruebas/E2E.md"),
         ("Flujo de pruebas manuales", f"{REPO}/blob/main/docs/pruebas/FLUJO-DE-PRUEBAS.md"),
