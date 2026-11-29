@@ -38,7 +38,7 @@ rápido en la defensa.
   - Dónde: Commits desde agosto, de varios integrantes
 - **Tests automatizados (no lo exige la consigna)**
   - Estado: Hay
-  - Dónde: 1217 tests unitarios (JUnit 5) en cada build y 51 pruebas de integración de la API y de seguridad con REST Assured (`ApiRestIT`, `SeguridadIT` y `MejorasUltimaMillaIT`, `mvn verify -Pintegracion`), más E2E con Playwright, contrato, carga y mutación en el CI. Ver el README y [docs/testing](../testing/README.md)
+  - Dónde: 1281 tests unitarios (JUnit 5) en cada build y 51 pruebas de integración de la API y de seguridad con REST Assured (`ApiRestIT`, `SeguridadIT` y `MejorasUltimaMillaIT`, `mvn verify -Pintegracion`), más E2E con Playwright, contrato, carga y mutación en el CI. Ver el README y [docs/testing](../testing/README.md)
 
 ## Desafíos opcionales
 

@@ -45,6 +45,23 @@ SECCIONES = [
     ("e8", "Entregable 8", "Lecciones aprendidas", "Tres defectos que llegaron tarde y la prueba que los habría atrapado", ["docs/testing/LECCIONES-APRENDIDAS.md"], False),
 ]
 
+# Secciones de apoyo que se omiten en el PDF para dejar lo esencial (siguen completas en el repositorio).
+OMITIR = {
+    "docs/consigna/USO-DE-IA.md": ["IA dentro del producto (funcionalidad)", "IA como asistente de desarrollo: qué se hizo con Claude Code"],
+    "docs/testing/PLAN-DE-PRUEBAS.md": ["7. Cronograma"],
+    "docs/testing/PRUEBAS-DE-IA.md": ["Riesgos conocidos"],
+    "docs/testing/LECCIONES-APRENDIDAS.md": ["Un cuarto caso, de esta misma semana: SEG-02"],
+}
+# Textos que se reemplazan por una versión corta: (desde, hasta, reemplazo). «hasta» no se incluye.
+RECORTES = {
+    "docs/testing/INFORME-DE-EJECUCION.md": [("**Code smells: 224 abiertos**", "## 5. Rendimiento",
+        "**Code smells: 224 abiertos**, de severidad menor y dejados a propósito (la mayoría son `java:S6813`, inyección por campo, la convención de Jakarta EE). "
+        "La cobertura de la capa de negocio la mide JaCoCo (punto 2). La captura del Quality Gate está en el anexo.\n\n")],
+    "docs/testing/ESPECIFICACION-DE-CASOS.md": [("## Cómo leer las columnas", "## Resumen", ""), ("## Resumen", "## Casos",
+        "**130 casos: 73 positivos, 48 negativos y 9 de borde; 57 de 130 = 44 % negativos o de borde** (el mínimo exigido es 40 %).\n\n")],
+    "docs/testing/CUMPLIMIENTO-DE-CRITERIOS.md": [("Resumen para el QA y para quien evalúa", "Versión probada:", "")],
+}
+
 EVIDENCIA = [
     ("sonarcloud-quality-gate-2026-11-29.jpg", "Figura 1 · SonarCloud: Quality Gate aprobado («Passed: All conditions passed»), 224 issues abiertos y 0,7 % de duplicación, con el análisis posterior a la corrección de SON-08. Captura del 29/11/2026."),
     ("ci-029594d-2026-11-29.jpg", "Figura 2 · GitHub Actions: workflow CI sobre el commit 029594d (rama main), éxito en 6 min 25 s, con los jobs de build, SonarCloud, secretos, compose, contrato y E2E (42 pruebas de punta a punta)."),
@@ -65,10 +82,11 @@ CSS = """
 @page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
 :root { --azul: #1f3864; --naranja: #e07020; --texto: #2b2f36; --gris: #6b7480; --linea: #dde4ee; --fondo: #f6f8fb; }
 * { box-sizing: border-box; }
-body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.2pt; line-height: 1.42; color: var(--texto); margin: 0; }
+body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9pt; line-height: 1.38; color: var(--texto); margin: 0; }
 h1 { font-size: 21pt; color: var(--azul); margin: 2px 0 12px; padding-bottom: 7px; border-bottom: 1.4px solid var(--naranja); line-height: 1.15; }
 h2 { font-size: 13.5pt; color: var(--azul); margin: 16px 0 6px; line-height: 1.2; }
 h3 { font-size: 11pt; color: var(--azul); margin: 12px 0 4px; }
+h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
 h4 { font-size: 9.8pt; color: var(--azul); margin: 9px 0 3px; }
 p { margin: 5px 0 7px; }
 ul, ol { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
@@ -81,7 +99,7 @@ blockquote { border-left: 3px solid var(--naranja); background: var(--fondo); ma
 hr { border: 0; border-top: 1px solid var(--linea); margin: 14px 0; }
 table { border-collapse: collapse; width: 100%; margin: 6px 0 11px; font-size: 8pt; }
 th { background: var(--azul); color: #fff; text-align: left; padding: 5px 6px; font-weight: 700; }
-td { border-bottom: 1px solid var(--linea); padding: 3.5px 6px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.32; }
+td { border-bottom: 1px solid var(--linea); padding: 2.6px 6px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.32; }
 tr:nth-child(even) td { background: #f9fbfd; }
 tr { page-break-inside: avoid; }
 thead { display: table-header-group; }
@@ -130,9 +148,10 @@ img { max-width: 100%; }
 .registro td:nth-child(2) { min-width: 100px; font-size: 6.9pt; overflow-wrap: normal; }
 .espec td:nth-child(1), .espec td:nth-child(2), .espec td:nth-last-child(2), .espec td:nth-last-child(1) { white-space: nowrap; }
 .seccion:not(.apaisada) td:first-child { min-width: 80px; overflow-wrap: normal; }
-.apaisada table { font-size: 6.9pt; } .apaisada td { padding: 2px 4px; line-height: 1.25; } .apaisada th { padding: 4px 5px; }
+.compacto { font-size: 8.7pt; line-height: 1.34; } .compacto table { font-size: 7.5pt; } .compacto td { padding: 2px 5px; } .compacto h2 { margin: 11px 0 4px; } .compacto h3 { margin: 8px 0 3px; }
+.apaisada table { font-size: 6.8pt; margin: 4px 0 8px; } .apaisada td { padding: 1.2px 4px; line-height: 1.2; } .apaisada th { padding: 3px 5px; }
 .apaisada td:first-child, .apaisada th:first-child { min-width: 46px; overflow-wrap: normal; }
-figure { margin: 6px 0 10px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 64mm; width: auto; display: block; }
+figure { margin: 6px 0 10px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 46mm; width: auto; display: block; }
 figcaption { font-size: 8.4pt; color: var(--gris); margin-top: 4px; }
 """
 
@@ -166,6 +185,23 @@ def md_a_html(ruta_rel):
         tipo = "tree" if os.path.isdir(os.path.join(RAIZ, absoluta)) else "blob"
         return f"[{etiqueta}]({REPO}/{tipo}/main/{absoluta}" + (f"#{ancla}" if ancla else "") + ")"
 
+    omitidas = []
+    for titulo in OMITIR.get(ruta_rel, []):
+        m = re.search(r"(?m)^(#{2,3}) " + re.escape(titulo) + r"\s*$", texto)
+        if not m:
+            continue
+        nivel = len(m.group(1))
+        sig = re.search(r"(?m)^#{1," + str(nivel) + r"} ", texto[m.end():])
+        fin = m.end() + sig.start() if sig else len(texto)
+        texto = texto[:m.start()] + texto[fin:]
+        omitidas.append(titulo)
+    for desde, hasta, nuevo in RECORTES.get(ruta_rel, []):
+        i = texto.find(desde)
+        j = texto.find(hasta, i + len(desde)) if i >= 0 else -1
+        if i >= 0 and j >= 0:
+            texto = texto[:i] + nuevo + texto[j:]
+    if omitidas:
+        texto = texto.rstrip() + "\n\n*Se omiten en este PDF (están completas en `" + ruta_rel + "`): " + "; ".join(omitidas) + ".*\n"
     if "INFORME-DE-EJECUCION" in ruta_rel and "### H1." in texto:  # el detalle de mediciones viejas queda en el repo
         texto = texto[:texto.index("### H1.")].rstrip() + "\n\n*El detalle de las mediciones anteriores (H1 y H2) está en `docs/testing/INFORME-DE-EJECUCION.md`.*\n"
     texto = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, texto)
@@ -209,8 +245,7 @@ def indice(paginas):
         pg = paginas.get(clave, "")
         entradas += (f'<div class="entrada"><div class="fila"><span class="t">{html.escape(etiqueta)} · {html.escape(titulo)}</span><span class="pt"></span><span class="p">{pg}</span></div>'
                      f'<div class="desc">{html.escape(desc)}</div></div>')
-    entradas += f'<div class="entrada"><div class="fila"><span class="t">Anexo A · Enlaces</span><span class="pt"></span><span class="p">{paginas.get("anexoA", "")}</span></div><div class="desc">Repositorio, CI, SonarCloud, Postman y Trello</div></div>'
-    entradas += f'<div class="entrada"><div class="fila"><span class="t">Anexo B · Evidencia gráfica</span><span class="pt"></span><span class="p">{paginas.get("anexoB", "")}</span></div><div class="desc">Quality Gate, CI y Estabilidad</div></div>'
+    entradas += f'<div class="entrada"><div class="fila"><span class="t">Anexo · Enlaces y evidencia</span><span class="pt"></span><span class="p">{paginas.get("anexoA", "")}</span></div><div class="desc">Repositorio, CI, SonarCloud, Postman, Trello y capturas</div></div>'
     cadena = ("".join([
         '<div class="caja"><b>HU-01</b><span>historia de usuario</span></div><div class="flecha">→</div>',
         '<div class="caja"><b>CA-01.1</b><span>criterio (Gherkin)</span></div><div class="flecha">→</div>',
@@ -224,18 +259,21 @@ def indice(paginas):
              ("QA responsable", "Felipe Forte"),
              ("Fuente versionada", "<code>docs/testing/</code> y <code>scripts/testing/armar_pdf.py</code> en el repositorio"),
              ("Seguimiento", 'Trello: <a href="https://trello.com/b/9RM3cIkR/rabbit">trello.com/b/9RM3cIkR/rabbit</a> (aceptado por la cátedra en lugar de Jira)'),
-             ("Pendientes declarados", "Fecha y responsable de la rotación de claves · 28 casos con pasos manuales sin ejecutar · respuesta real del modelo de IA (falta saldo en la cuenta)")]
+             ("Pendientes declarados", "28 casos con pasos manuales sin ejecutar · respuesta real del modelo de IA (falta saldo en la cuenta)")]
     filas = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in datos)
     return f"""<section class="pagina"><div class="encabezado">Grupo 9 · Lunes TM · Desarrollo de Aplicaciones II (3.4.218) · UADE · 2.º cuatrimestre 2026</div>
 <table class="dato"><tr><th style="width:22%">Dato</th><th>Valor</th></tr>{filas}</table>
 <p>Cada historia baja a criterios de aceptación, cada criterio a un caso de prueba y cada caso a un test automatizado con su resultado en el CI y, si falló alguna vez, su defecto. La cadena completa está en el entregable 2.</p>
 <div class="cadena">{cadena}</div>
 {franja(FRANJA_1)}{franja(FRANJA_2)}
-<div class="indice-titulo">Contenido</div><div class="indice">{entradas}</div></section>"""
+<div class="indice-titulo">Contenido</div><div class="indice">{entradas}</div>
+</section>"""
 
 
 def seccion(clave, etiqueta, titulo, desc, docs, apaisada):
     clase = "seccion apaisada" if apaisada else "seccion"
+    if clave in ("cumpl", "e7"):
+        clase += " compacto"
     partes = [f'<section class="{clase}" id="{clave}"><div class="etiqueta">{html.escape(etiqueta)}</div>']
     for i, d in enumerate(docs):
         partes.append(md_a_html(d))
@@ -249,16 +287,13 @@ def anexos():
     enlaces = [
         ("Repositorio", REPO),
         ("Tablero de seguimiento (Trello)", "https://trello.com/b/9RM3cIkR/rabbit"),
-        ("SonarCloud (proyecto feliforte14_Rabbit)", "https://sonarcloud.io/project/overview?id=feliforte14_Rabbit"),
+        ("SonarCloud", "https://sonarcloud.io/project/overview?id=feliforte14_Rabbit"),
         ("Colección de Postman", f"{REPO}/blob/main/docs/pruebas/Rabbit.postman_collection.json"),
-        ("CI sobre v1.0-final", f"{REPO}/actions/runs/46271926506"),
+        ("CI sobre 029594d", f"{REPO}/actions/runs/46271926506"),
         ("Seguridad (ZAP, Trivy, OSV, gitleaks)", f"{REPO}/actions/runs/46271926533"),
         ("Carga (k6)", f"{REPO}/actions/runs/46271926532"),
         ("CodeQL", f"{REPO}/actions/runs/46271926927"),
         ("Estabilidad (3 vueltas)", f"{REPO}/actions/runs/46272639367"),
-        ("Pruebas de contrato", f"{REPO}/blob/main/docs/pruebas/CONTRATO.md"),
-        ("Pruebas de punta a punta", f"{REPO}/blob/main/docs/pruebas/E2E.md"),
-        ("Flujo de pruebas manuales", f"{REPO}/blob/main/docs/pruebas/FLUJO-DE-PRUEBAS.md"),
     ]
     filas = "".join(f'<tr><td>{html.escape(t)}</td><td><a href="{u}">{u}</a></td></tr>' for t, u in enlaces)
     figs = ""
@@ -267,8 +302,8 @@ def anexos():
         if os.path.exists(ruta):
             data = base64.b64encode(open(ruta, "rb").read()).decode()
             figs += f'<figure><img src="data:image/jpeg;base64,{data}"/><figcaption>{html.escape(pie)}</figcaption></figure>'
-    return (f'<section class="seccion" id="anexoA"><div class="etiqueta">Anexo A</div><h1>Enlaces</h1><table><tr><th>Qué</th><th>Dónde</th></tr>{filas}</table></section>'
-            f'<section class="seccion" id="anexoB"><div class="etiqueta">Anexo B</div><h1>Evidencia gráfica</h1>{figs}</section>')
+    return (f'<section class="seccion" id="anexoA"><div class="etiqueta">Anexo</div><h1>Enlaces y evidencia gráfica</h1>'
+            f'<table><tr><th>Qué</th><th>Dónde</th></tr>{filas}</table>{figs}</section>')
 
 
 def documento(paginas):
@@ -298,7 +333,7 @@ def paginas_de_las_secciones(pdf):
             break
     if desde is None:
         return hallado
-    claves = [(c, etiqueta) for c, etiqueta, *_ in SECCIONES] + [("anexoA", "Anexo A"), ("anexoB", "Anexo B")]
+    claves = [(c, etiqueta) for c, etiqueta, *_ in SECCIONES] + [("anexoA", "Anexo")]
     pos = desde
     for clave, etiqueta in claves:
         for n in range(pos, len(texto)):

@@ -105,8 +105,7 @@ reporta como inestable.
 **Una prueba sensible a la carga (observación del 29/11/2026).** Al correr `mvn test` en la máquina local, con el emulador de Android,
 Chrome y Docker en marcha (carga promedio de 8), falló dos veces `DatosPersonalesTest.unTextoLargoSinArrobaSeProcesaAlInstante`, que
 exige procesar 300.000 caracteres en menos de 2 s (con un tope de tiempo es una prueba de rendimiento). Sola pasa 3 de 3 y en el CI pasa
-en todas las vueltas. No se cambió el código desde la corrida que pasó, así que se interpreta como sensible a la carga de la máquina, no
-como un defecto; **no se pudo repetir con la máquina en reposo**, por lo que esto es una interpretación y no una confirmación.
+en todas las vueltas. No se cambió el código desde la corrida que pasó, así que se interpretó como sensible a la carga de la máquina, no como un defecto. **Confirmado después:** con la máquina en reposo (carga 1,5), `mvn test` dio **1281 de 1281 sin ninguna falla**, incluida esa prueba.
 
 ## 6. Pruebas manuales y exploratorias
 

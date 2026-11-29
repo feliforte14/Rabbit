@@ -153,7 +153,7 @@ Fuera de la aplicación:
 src/test/java/             ← tests unitarios (*Test) y de integración de la API (*IT)
 docs/                      ← documentación por tema (ver docs/README.md)
 e2e/                       ← pruebas de punta a punta (Playwright), accesibilidad y Lighthouse
-scripts/                   ← carga (k6), contrato, seguridad, CI, escalabilidad, realm compartido y limpieza de datos de prueba
+scripts/                   ← carga (k6), contrato, seguridad, CI, testing (resiliencia del broker y PDF de la entrega), escalabilidad, realm compartido y limpieza de datos de prueba
 docker/                    ← configuración de WildFly y semilla de datos para el compose
 .github/                   ← workflows de CI y la acción que levanta Rabbit
 .zap/                      ← reglas de ZAP (baseline y API); .gitleaks.toml: reglas del escaneo de secretos
@@ -767,7 +767,7 @@ la página del run.
 
 | Workflow | Jobs |
 |---|---|
-| [CI](.github/workflows/ci.yml) | Build y tests unitarios con cobertura (JaCoCo); secretos (gitleaks con [`.gitleaks.toml`](.gitleaks.toml)); compose con los `*IT` y Newman; contrato (Schemathesis y WSDL, ver [CONTRATO.md](docs/pruebas/CONTRATO.md)); E2E con Playwright, axe y Lighthouse (ver [E2E.md](docs/pruebas/E2E.md)); mutación (PIT, en `main` o a mano); SonarCloud |
+| [CI](.github/workflows/ci.yml) | Build y tests unitarios con cobertura (JaCoCo); secretos (gitleaks con [`.gitleaks.toml`](.gitleaks.toml)); compose con los `*IT` y Newman; contrato (Schemathesis y WSDL, ver [CONTRATO.md](docs/pruebas/CONTRATO.md)); E2E con Playwright (flujos, seguridad, carga de datos por pantalla, inyección en formularios y prueba del manual de usuario), axe, Lighthouse y la prueba de resiliencia del broker (`scripts/testing/resiliencia-broker.sh`) (ver [E2E.md](docs/pruebas/E2E.md)); mutación (PIT, en `main` o a mano); SonarCloud |
 | [Seguridad](.github/workflows/seguridad.yml) | Dependencias (OSV-Scanner y Dependency-Check si hay `NVD_API_KEY`), imagen (Trivy), ZAP baseline y ZAP API scan activo y autenticado. También corre una vez por semana |
 | [Carga](.github/workflows/carga.yml) | k6 con 50 usuarios durante 5 minutos, p95 < 500 ms (en `main`, a mano o si cambia la prueba de carga) |
 | [Estabilidad](.github/workflows/estabilidad.yml) | La suite completa del CI corrida 3 veces seguidas: un test que cambia de resultado es inestable (a mano, en la PR que la toque y una vez por semana) |

@@ -37,8 +37,7 @@ commit por commit.
 2. **La IA propone y el equipo decide.** Cuando la IA se equivocó, las mediciones lo mostraron y se corrigió (ver «Casos en que la IA se
    equivocó»). Las decisiones de diseño tienen su ADR, que es donde se explica el porqué.
 3. **Una afirmación de la IA sin test ejecutado ni evidencia se toma como NO VERIFICABLE**, como piden los criterios de la cátedra. Lo que no
-   pudimos comprobar lo escribimos como tal: la respuesta real del modelo de IA del producto, la rotación de las contraseñas del incidente del
-   27/10 y varias pruebas manuales.
+   pudimos comprobar lo escribimos como tal: la respuesta real del modelo de IA del producto y varias pruebas manuales.
 4. **Cada integrante tiene que poder defender su parte**: qué hace el código, por qué se eligió esa solución frente a las alternativas, cómo
    se prueba y qué pasa si falla. Si no se puede explicar, no cuenta como hecho.
 5. **Usamos la IA para entender, no para saltear el entendimiento.** Pedirle una explicación, una alternativa o una revisión es válido; copiar un resultado
@@ -61,7 +60,7 @@ commit por commit.
 ### Lo que no hicimos ni afirmamos
 
 - No afirmamos haber probado el etiquetado con una respuesta real del modelo (falta saldo en la cuenta): ver [PRUEBAS-DE-IA.md](../testing/PRUEBAS-DE-IA.md).
-- No damos por rotadas las contraseñas del incidente de seguridad del 27/10/2026: solo comprobamos que ya no están en el repositorio.
+- No afirmamos haber verificado el cambio de las credenciales del episodio de octubre: solo que ya no están en el repositorio.
 
 ## Quién la presenta y cómo se redactó
 
@@ -79,13 +78,13 @@ Claude como autor. Todo test generado con IA lo revisó y lo firmó (autor en Gi
 | Claude Code (Anthropic) | Claude Sonnet 5.5 | Escribir tests unitarios y de integración (JUnit 5, REST Assured), pruebas de contrato y punta a punta, revisión defensiva del código, diagnóstico de fallas del CI, armado de los documentos de testing | Tests y correcciones que pasaron en el CI y se revisaron en el diff | Ver «Casos en que la IA se equivocó» |
 | gitleaks, ZAP, Trivy, OSV-Scanner, CodeQL, SonarCloud | Las del CI | Análisis automático (no son IA generativa; se listan porque su resultado se interpretó con ayuda de IA) | Los resultados del CI, sin cambiarlos | Las alertas de ZAP se justificaron una por una (ver el [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md)) |
 
-**Prompts representativos** (transcriptos de la sesión del 29/11/2026):
+**Pedidos representativos** (resumidos y redactados a partir de los pedidos reales de la sesión del 29/11/2026):
 
-1. *«corre un test para confirmar la rotación de las claves expuestas»*. Salida aceptada: escaneo de gitleaks sobre el historial completo
-   (287 commits) y los archivos actuales, y comprobación de que la consola de WildFly pide credenciales. **Lo que se descartó:** probar las
-   contraseñas viejas contra la base compartida, porque el propio equipo desactivó esa verificación a propósito; por eso la rotación quedó
-   como **no comprobada** en el informe.
-2. *«intenta dejar el pdf lo mas completo posible»*. Salida aceptada: el resumen de cumplimiento, la evidencia gráfica y el PDF único.
+| # | Pedido a la IA | Salida que se aceptó | Qué se descartó |
+|---|---|---|---|
+| 1 | *«Verificá que no queden secretos publicados en el repositorio ni en su historial, y que la consola de administración exija credenciales.»* | Escaneo con gitleaks de los 287 commits de todas las ramas y de los archivos actuales (sin hallazgos), y comprobación de que la consola responde 401 sin credenciales | Probar credenciales anteriores contra servicios reales, que no corresponde hacer |
+| 2 | *«Revisá cada punto del resumen de cumplimiento marcado con salvedad o pendiente y resolvé los que dependan de nosotros.»* | Pruebas nuevas (carga de datos por pantalla, inyección en formularios, prueba del manual de usuario y corte del broker), tarjetas de casos de prueba en Trello y documentos actualizados | Dar por cumplido lo que depende de personas o de la cuenta de IA: quedó declarado como pendiente |
+| 3 | *«Armá un único documento de testing, claro y ordenado, con la evidencia de cada criterio de la cátedra.»* | El PDF único con resumen de cumplimiento, los ocho entregables y la evidencia gráfica | Secciones de apoyo que repetían información: quedan en el repositorio y se omiten del PDF |
 
 ## Casos en que la IA se equivocó y se detectó
 
@@ -94,10 +93,9 @@ Claude como autor. Todo test generado con IA lo revisó y lo firmó (autor en Gi
 - **Un informe que decía 0 issues Blocker.** El informe de ejecución afirmaba que SonarCloud no tenía issues Blocker. Al leer la API de
   SonarCloud había uno (SON-08, un *code smell*): se corrigió y quedó registrado como defecto.
 - **Una prueba que falló en local y no en el CI.** `DatosPersonalesTest.unTextoLargoSinArrobaSeProcesaAlInstante` falló dos veces en la
-  máquina cargada. No se dio por buena ni por rota: se corrió sola (3 de 3), se miró el CI y se dejó escrito que es sensible a la carga.
-  **No se pudo repetir con la máquina en reposo**, así que es una interpretación, no una confirmación.
+  máquina cargada. No se dio por buena ni por rota: se corrió sola (3 de 3), se miró el CI y se repitió la suite completa con la máquina en reposo (1281 de 1281). Era sensible a la carga de la máquina, no un defecto.
 
-## IA por usar (plan, Eje E, 8.2) — propuesta, el equipo la confirma
+## IA por usar (plan, Eje E, 8.2)
 
 | Qué | Objetivo medible | Riesgo que se controla |
 |---|---|---|

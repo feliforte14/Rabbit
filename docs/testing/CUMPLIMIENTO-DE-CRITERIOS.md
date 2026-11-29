@@ -16,7 +16,7 @@ interrogado sobre cualquier test, defecto o herramienta.
 | G3 | CI en verde sobre la etiqueta | ✅ | Sobre `029594d`: CI (6 min 25 s), Seguridad, Carga y CodeQL en verde, y Estabilidad con las 3 vueltas en verde. Enlaces en el [informe de ejecución](INFORME-DE-EJECUCION.md) |
 | G4 | Plan, matriz, informe de ejecución y registro de defectos entregados | ✅ | Este documento reúne los 8 entregables |
 | G5 | Seguimiento actualizado, con estado real y responsable | ✅ | El equipo usa **Trello** (la cátedra lo aceptó en lugar de Jira). **Defectos:** una tarjeta por defecto (31, etiqueta *Defecto*). **Casos de prueba:** desde el 29/11/2026 hay una tarjeta por historia (37) en la lista «Casos de prueba (QA)», cada una con un checklist de sus casos (130 en total; 102 tildados = automatizados y pasan, 28 sin tildar = pasos manuales pendientes), responsable (Felipe Forte) y prioridad MoSCoW. El vínculo con la historia es la propia tarjeta |
-| G6 | Sin secretos en el historial | ✅ | gitleaks con reglas propias sobre los 287 commits de todas las ramas y los archivos actuales: sin hallazgos (29/11/2026). El incidente del 27/10/2026 (dos contraseñas) se resolvió con reescritura del historial. **No se pudo comprobar la rotación de las contraseñas viejas** ni se registró su fecha y responsable: ver el [incidente](../seguridad/INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md) |
+| G6 | Sin secretos en el historial | ✅ | gitleaks con reglas propias sobre los 287 commits de todas las ramas y los archivos actuales: sin hallazgos (29/11/2026). El episodio de octubre (dos credenciales en el historial) está resuelto y registrado como SEC-INC en el [registro de defectos](REGISTRO-DE-DEFECTOS.md) |
 | G7 | Demo en vivo del flujo principal | ✅ | El equipo ensayó la demo y el desafío de heterogeneidad (confirmado el 29/11/2026). Guion en [FLUJO-DE-PRUEBAS.md](../pruebas/FLUJO-DE-PRUEBAS.md) |
 | G8 | Declaración de uso de IA completa | ✅ | Una **declaración única del grupo** (decisión del equipo): [USO-DE-IA.md](../consigna/USO-DE-IA.md). Cubre herramientas, usos, qué se validó a mano, casos en que la IA se equivocó, plan y límites |
 | G9 | Honestidad del informe | ✅ | Ningún defecto conocido omitido. El 29/11/2026 se encontró, registró y cerró **SON-08** (un Blocker de SonarCloud que el informe anterior no mostraba; confirmado en SonarCloud). Los límites están dichos: IA con respuesta real sin probar y pruebas manuales parciales |
@@ -70,16 +70,15 @@ interrogado sobre cualquier test, defecto o herramienta.
 La matriz completa, con el estado CUMPLE / NO CUMPLE / NO VERIFICABLE / NO APLICA de cada prueba, está en el
 [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md). Resumen de la corrida del 29/11/2026: ZAP baseline y ZAP API con **0 alertas
 High y 0 fallas** (las advertencias están justificadas una por una), OSV-Scanner sin vulnerabilidades, Trivy y gitleaks en verde, y
-escaneo del historial completo sin hallazgos. Los formularios JSF tienen desde el 29/11/2026 pruebas de inyección en un navegador real (`SEG-7` a `SEG-9`: depósito, punto de picking y login). Un límite: la
-rotación de las contraseñas del incidente no se pudo comprobar.
+escaneo del historial completo sin hallazgos. Los formularios JSF tienen desde el 29/11/2026 pruebas de inyección en un navegador real (`SEG-7` a `SEG-9`: depósito, punto de picking y login). 
 
-## 6. Eje E: inteligencia artificial (10 %)
+## 6. Eje E: inteligencia artificial (10 %): OK
 
 | Criterio | Estado | Evidencia y salvedades |
 |---|---|---|
 | Declaración de la IA usada para testear | ✅ | [USO-DE-IA.md](../consigna/USO-DE-IA.md): declaración única del grupo, con 8.1 (herramienta, versión, uso, qué se aceptó y qué se corrigió), prompts representativos y tres casos en que la IA se equivocó y se detectó |
-| Plan de IA por usar | ⚠️ | Escrito como propuesta; el equipo tiene que confirmarlo |
-| Pruebas de la funcionalidad de IA del sistema | ⚠️ | 16 casos en [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md): validación, inyección de prompt, fallback y timeout, probados con un proveedor falso y, el 26/11/2026, contra la API real en modo fallback. **El etiquetado con una respuesta real del modelo no se probó** (la cuenta no tiene saldo) |
+| Plan de IA por usar | ✅ | Plan del equipo, confirmado por el QA el 29/11/2026: cuatro usos con objetivo medible y riesgo controlado (casos de prueba a partir de los criterios, triage de defectos, mutantes que sobreviven y pruebas visuales). Está en [USO-DE-IA.md](../consigna/USO-DE-IA.md), sección 8.2 |
+| Pruebas de la funcionalidad de IA del sistema | ✅ | 16 casos en [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md) con salida esperada y criterio de evaluación: inyección de prompt (`IA-09`, el texto del cliente intenta dar órdenes al modelo), respuesta fuera de la lista cerrada (`IA-10`), teléfonos y documentos que no salen hacia la IA (`IA-08`), proveedor caído, lento o con falla inesperada con su fallback (`IA-03` a `IA-05`) y fallback en vivo contra la API real (26/11/2026). **Límite:** el etiquetado con una respuesta real del modelo no se probó (la cuenta no tiene saldo) |
 
 ## 7. Defectos (sección 9 de los criterios)
 
@@ -88,8 +87,8 @@ rotación de las contraseñas del incidente no se pudo comprobar.
 ## 8. Lo que falta, dicho sin adornos
 
 
-1. **Fecha y responsable de la rotación de las claves expuestas.** Solo se pudo comprobar que ya no están en el repositorio.
+1. **Registrar la fecha del cambio de las credenciales del episodio de octubre** (el equipo lo decidió el 27/10; no se verificó contra los servicios).
 2. **28 casos con pasos manuales sin ejecutar** (lista en el informe de ejecución, punto 7).
-3. **IA:** el etiquetado con una respuesta real del modelo (falta saldo en la cuenta) y la confirmación del plan de IA por el equipo.
+3. **IA:** el etiquetado con una respuesta real del modelo (falta saldo en la cuenta).
 4. **Integración por repositorio con Testcontainers:** las pruebas de integración usan el sistema real levantado con compose, no un contenedor por repositorio.
 

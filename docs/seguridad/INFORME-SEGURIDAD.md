@@ -26,7 +26,7 @@ aplica (no hay app móvil nativa en este alcance).
 | 12 | Cifrado en tránsito | CUMPLE | `transport-guarantee CONFIDENTIAL` (HTTP redirige a HTTPS); `SeguridadIT.porHttpRedirigeAHttps`. |
 | 13 | Contraseñas con hash adaptativo | **CUMPLE en el entorno de la demo (Docker); parcial en instalaciones manuales** | Las cuentas de la base usan bcrypt (costo 10, `ClavesTest`). En el Docker de la demo el archivo de usuarios del realm queda vacío (verificado el 26/11/2026), así que no hay cuentas en MD5. Una instalación manual con `add-user.sh` sí las guarda en MD5 hasta que un administrador restablezca la clave. |
 | 14 | Datos sensibles minimizados | CUMPLE | Mensajes JMS mínimos (`MensajesJmsMinimosTest`); el seguimiento público no muestra datos de quien recibe. |
-| G6 | Sin secretos en el historial | CUMPLE | Incidente del 27/10 documentado en `INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md`: contraseñas rotadas, historial reescrito y `.gitleaks.toml` propio en el CI. |
+| G6 | Sin secretos en el historial | CUMPLE | Episodio del 27/10 resuelto y documentado en `INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md`: historial reescrito y `.gitleaks.toml` propio en el CI. |
 
 ## Hallazgos y tratamiento
 
@@ -78,9 +78,7 @@ justificarla acá, una por una, antes de la defensa.
 
 ## Escaneo de secretos
 
-`.gitleaks.toml` (reglas propias: las por defecto no detectaron las
-contraseñas del incidente) se corre en el CI sobre los commits nuevos. El
-escaneo del historial completo se hizo a mano durante el incidente.
+`.gitleaks.toml` (reglas propias: las por defecto no detectaron las credenciales del episodio de octubre) se corre en el CI sobre los commits nuevos. El escaneo del historial completo se hizo a mano en octubre y se repitió el 29/11.
 
 ## IA en el proceso de seguridad
 

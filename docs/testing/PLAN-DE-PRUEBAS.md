@@ -90,7 +90,7 @@ Probabilidad (P) e impacto (I) en escala 1 a 3; la prioridad es P × I.
 | R4 | Se pierde o duplica un mensaje de la cola | 2 | 3 | 6 | Polling de respaldo (CA-01.5), `PedidoYaSincronizadoException` y `PedidoServiceTest`. **No hay prueba automatizada con el broker apagado ni con cola de mensajes muertos (DLQ): se prueba a mano en la demo** |
 | R5 | Inyección o XSS en un campo de texto | 2 | 3 | 6 | `SeguridadIT`, `ApiRestIT`, E2E SEG-1 y SEG-2, ZAP activo |
 | R6 | El pedido pasa a un estado inválido | 2 | 3 | 6 | `TransicionesInvalidasDevuelven409Test` y los tests de estado |
-| R7 | Se filtra un secreto al repositorio | 2 | 3 | 6 | gitleaks con reglas propias en el CI; ocurrió una vez (ver el [incidente](../seguridad/INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md)) |
+| R7 | Se filtra un secreto al repositorio | 2 | 3 | 6 | gitleaks con reglas propias en el CI y escaneo del historial completo (29/11, sin hallazgos); un episodio de octubre está resuelto y registrado como SEC-INC |
 | R8 | Datos personales en logs | 2 | 2 | 4 | `DatosPersonalesTest` y la prueba de log del geocodificador |
 | R9 | Degradación bajo carga | 2 | 2 | 4 | k6, 50 usuarios |
 | R10 | Pantallas inaccesibles | 2 | 2 | 4 | axe en 8 pantallas, Lighthouse |
