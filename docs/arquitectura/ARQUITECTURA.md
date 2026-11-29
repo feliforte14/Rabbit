@@ -293,7 +293,13 @@ flowchart LR
 **Eventos.** Las flechas punteadas son avisos, no llamadas: quien publica
 no depende de quien escucha. El tópico JMS lleva los cambios de estado del
 pedido a Pagos y a Notificaciones (dos suscripciones: comercio y
-destinatario). Los eventos CDI resuelven el resto:
+destinatario). El aviso no sale directo al tópico: Pedidos lo guarda en la
+bandeja de salida (`eventos_estado_pedido`) dentro de la misma transacción que el
+cambio de estado y se publica después del commit; si el broker está caído, un timer
+lo reenvía cada 15 s (ADR-063). Un mensaje que ningún consumidor puede leer se
+reintenta 5 veces y termina en la cola de mensajes muertos `jms.queue.DLQ`, de donde
+`scripts/dlq.sh` lo reprocesa o lo descarta (ADR-064). Los eventos CDI resuelven el
+resto:
 
 - `EstadoEnvioCambiado`: Transportistas avisa sin depender de Pedidos.
 - `EliminacionDeComercio`: Comercios pregunta si algo todavía referencia
@@ -305,8 +311,11 @@ destinatario). Los eventos CDI resuelven el resto:
 
 ```mermaid
 flowchart LR
-    Pedidos -.->|"topico.pedidos.estado"| Pagos
-    Pedidos -.->|"topico.pedidos.estado (comercio y destinatario)"| Notificaciones
+    Pedidos -->|"misma transacción (ADR-063)"| Bandeja[("eventos_estado_pedido<br/>(bandeja de salida)")]
+    Bandeja -.->|"topico.pedidos.estado, después del commit o por timer cada 15 s"| Pagos
+    Bandeja -.->|"topico.pedidos.estado (comercio y destinatario)"| Notificaciones
+    Pagos -.->|"mensaje ilegible: 5 intentos (ADR-064)"| DLQ[("jms.queue.DLQ")]
+    Notificaciones -.->|"mensaje ilegible: 5 intentos (ADR-064)"| DLQ
     Transportistas -.->|EstadoEnvioCambiado| Pedidos
     Inventario -.->|EliminacionDeItem| Pedidos
     Repartidores -.->|EliminacionDeRepartidor| Pedidos
@@ -344,7 +353,7 @@ flowchart LR
     Ruteo -->|HTTP/JSON| OSM[(OpenStreetMap<br/>Nominatim)]
     Transportistas -->|REST/JSON| TransREST[(Transportista REST<br/>simulado)]
     Transportistas -->|SOAP/HTTP| TransSOAP[(Transportista legado<br/>simulado)]
-    Notificaciones -->|"SMTP, opcional"| Correo[(Servidor de correo)]
+    Notificaciones -->|"bandeja correos_pendientes, SMTP opcional (ADR-063)"| Correo[(Servidor de correo)]
     Correo -.->|avisos ADR-040| Cliente
 ```
 
@@ -379,7 +388,7 @@ el repartidor sale siempre de la identidad autenticada
   - Estado: Implementado
   - Detalle: [MENSAJERIA-SINCRONICA.md](../integraciones/MENSAJERIA-SINCRONICA.md)
 - **Alta de pedido externo → sincronización**
-  - Mecanismo: Cola JMS `cola.pedidos.externos`
+  - Mecanismo: Cola JMS `cola.pedidos.externos` (un mensaje ilegible va a `jms.queue.DLQ` tras 5 intentos: ADR-064)
   - Estado: Implementado
   - Detalle: [MENSAJERIA-ASINCRONICA.md](../integraciones/MENSAJERIA-ASINCRONICA.md)
 - **Pagos → Banco legado**
@@ -387,7 +396,7 @@ el repartidor sale siempre de la identidad autenticada
   - Estado: Implementado
   - Detalle: [MENSAJERIA-SINCRONICA.md](../integraciones/MENSAJERIA-SINCRONICA.md)
 - **Cambio de estado del pedido → Notificaciones (comercio y destinatario), Pagos**
-  - Mecanismo: Tópico JMS `topico.pedidos.estado`, tres suscripciones durables
+  - Mecanismo: Tópico JMS `topico.pedidos.estado`, tres suscripciones durables; el aviso sale de la bandeja de salida `eventos_estado_pedido` (ADR-063) y los mensajes ilegibles van a `jms.queue.DLQ` (ADR-064)
   - Estado: Implementado
   - Detalle: [MENSAJERIA-ASINCRONICA.md](../integraciones/MENSAJERIA-ASINCRONICA.md)
 - **Transportistas → transportista moderno**
@@ -399,7 +408,7 @@ el repartidor sale siempre de la identidad autenticada
   - Estado: Implementado
   - Detalle: [MENSAJERIA-SINCRONICA.md](../integraciones/MENSAJERIA-SINCRONICA.md)
 - **Notificaciones → comercio y quien recibe (ADR-040)**
-  - Mecanismo: SMTP (Jakarta Mail), después del commit
+  - Mecanismo: SMTP (Jakarta Mail), después del commit, a través de la bandeja `correos_pendientes` que reintenta cada minuto (ADR-063)
   - Estado: Implementado (si se configura el servidor)
   - Detalle: [MENSAJERIA-ASINCRONICA.md](../integraciones/MENSAJERIA-ASINCRONICA.md)
 - **Ruteo → OpenStreetMap (ADR-046)**

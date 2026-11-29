@@ -101,6 +101,20 @@ Impacto:
    Los marcadores de la documentación (`<contraseña>`, `CONTRASEÑA`,
    `...`) están permitidos.
 
+## Verificación del 29/11/2026
+
+Se repitió el escaneo sobre el estado actual, para comprobar que lo expuesto no volvió a aparecer.
+Esto confirma que **no quedan secretos publicados**; **no** demuestra que las contraseñas viejas
+estén rotadas, porque eso exigiría probarlas contra la base compartida (ver arriba, verificación en vivo
+desactivada a propósito). La fecha y el responsable de cada rotación siguen sin registrarse.
+
+| Prueba | Resultado |
+|---|---|
+| gitleaks 8.30.1 con `.gitleaks.toml`, historial de todas las ramas (`--log-opts=--all`, 287 commits) | Sin hallazgos |
+| gitleaks 8.30.1 con `.gitleaks.toml`, archivos actuales | Sin hallazgos |
+| Consola de management de WildFly (`127.0.0.1:9990`) sin credenciales y con credenciales por defecto | HTTP 401 en ambos casos |
+| Contraseñas escritas en `pom.xml`, `README.md` y `docker/` | Ninguna |
+
 ## Riesgo residual
 
 - **Commits viejos en GitHub (comprobado el 29/10).** El force push no
