@@ -5,6 +5,7 @@ uno. El PDF único que se sube a Teams (`Clase15_Grupo<N>_<Dominio>_Testing.pdf`
 
 | # | Entregable | Documento | Estado |
 |---|---|---|---|
+| — | Resumen de cumplimiento (G1 a G9 y ejes A a E) | [CUMPLIMIENTO-DE-CRITERIOS.md](CUMPLIMIENTO-DE-CRITERIOS.md) | Escrito el 29/11/2026; cada afirmación remite a una prueba o a un límite declarado |
 | 1 | Plan y estrategia de pruebas | [PLAN-DE-PRUEBAS.md](PLAN-DE-PRUEBAS.md) | Redactado; QA responsable: Felipe Forte |
 | 2 | Matriz de trazabilidad | [MATRIZ-DE-TRAZABILIDAD.md](MATRIZ-DE-TRAZABILIDAD.md) | Generada de la documentación funcional; las pruebas manuales están ejecutadas en parte |
 | 3 | Especificación de casos | [ESPECIFICACION-DE-CASOS.md](ESPECIFICACION-DE-CASOS.md) | Generada; el QA revisa la columna «Tipo» |
@@ -14,6 +15,12 @@ uno. El PDF único que se sube a Teams (`Clase15_Grupo<N>_<Dominio>_Testing.pdf`
 | 7 | Declaración y plan de IA | [../consigna/USO-DE-IA.md](../consigna/USO-DE-IA.md) | **Pendiente**: falta la declaración de cada integrante (en borrador) |
 | 7b | Pruebas de la IA | [PRUEBAS-DE-IA.md](PRUEBAS-DE-IA.md) | Hecho; el etiquetado con respuesta real del modelo está sin probar |
 | 8 | Lecciones aprendidas | [LECCIONES-APRENDIDAS.md](LECCIONES-APRENDIDAS.md) | Redactado; el equipo revisa la interpretación |
+
+## Cómo armar el PDF único
+
+`python3 scripts/testing/armar_pdf.py` (desde la raíz; necesita `pandoc`, Google Chrome y `pdftotext`) junta estos documentos con una
+portada, el índice con números de página, el resumen ejecutivo y los anexos (enlaces y capturas de `evidencia/`) en
+`~/Desktop/Clase15_Grupo9_Logistica_Testing.pdf`.
 
 ## Reglas de este directorio
 

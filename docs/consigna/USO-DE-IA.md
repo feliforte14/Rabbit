@@ -3,7 +3,56 @@
 La consigna (Sección 9) permite usar IA generativa como asistente y pide
 declarar qué se usó y para qué en cada entrega obligatoria.
 
-> **Borrador:** completar con lo que usó cada integrante.
+> **Estado:** la parte común está escrita y verificada contra el repositorio. **Falta la declaración de cada integrante** (tabla de
+> la sección «Declaración por integrante»): cada uno escribe lo suyo, con honestidad. Una afirmación de la IA sin test ejecutado ni
+> evidencia se toma como NO VERIFICABLE.
+
+## Declaración por integrante
+
+| Integrante | Herramientas de IA usadas | Para qué | Qué validó a mano | Qué descartó o corrigió | Estado |
+|---|---|---|---|---|---|
+| Felipe Forte (QA) | Claude Code (Anthropic, modelo Claude Sonnet 5.5) | Implementación y revisión de código, tests, documentación de testing, lectura de los resultados del CI y de SonarCloud (ver el detalle abajo) | Cada número del informe de ejecución contra la corrida real del CI y la API de SonarCloud; el escaneo de secretos; el estado del Trello | Ver «Casos en que la IA se equivocó» | Escrita; el integrante la confirma |
+| Florencia Ayala | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
+| Facundo Larghero | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
+| Juan Aragón | *(completar)* | *(completar)* | *(completar)* | *(completar)* | ⏳ Pendiente |
+
+**Qué dice el historial de Git** (29/11/2026): 309 commits en total; 247 llevan el trailer `Co-Authored-By` de Claude y 35 tienen a
+Claude como autor. Todo test generado con IA lo revisó y lo firmó (autor en Git) un integrante, que tiene que poder explicarlo.
+
+## IA usada para testear (declaración, Eje E, 8.1)
+
+| Herramienta | Versión | Para qué se usó | Qué se aceptó | Qué se corrigió o descartó |
+|---|---|---|---|---|
+| Claude Code (Anthropic) | Claude Sonnet 5.5 | Escribir tests unitarios y de integración (JUnit 5, REST Assured), pruebas de contrato y punta a punta, revisión defensiva del código, diagnóstico de fallas del CI, armado de los documentos de testing | Tests y correcciones que pasaron en el CI y se revisaron en el diff | Ver «Casos en que la IA se equivocó» |
+| gitleaks, ZAP, Trivy, OSV-Scanner, CodeQL, SonarCloud | Las del CI | Análisis automático (no son IA generativa; se listan porque su resultado se interpretó con ayuda de IA) | Los resultados del CI, sin cambiarlos | Las alertas de ZAP se justificaron una por una (ver el [informe de seguridad](../seguridad/INFORME-SEGURIDAD.md)) |
+
+**Prompts representativos** (transcriptos de la sesión del 29/11/2026):
+
+1. *«corre un test para confirmar la rotación de las claves expuestas»*. Salida aceptada: escaneo de gitleaks sobre el historial completo
+   (287 commits) y los archivos actuales, y comprobación de que la consola de WildFly pide credenciales. **Lo que se descartó:** probar las
+   contraseñas viejas contra la base compartida, porque el propio equipo desactivó esa verificación a propósito; por eso la rotación quedó
+   como **no comprobada** en el informe.
+2. *«intenta dejar el pdf lo mas completo posible»*. Salida aceptada: el resumen de cumplimiento, la evidencia gráfica y el PDF único.
+
+## Casos en que la IA se equivocó y se detectó
+
+- **Conteo de defectos.** Al preparar el Trello, la IA dijo que quedaban 25 defectos sin tarjeta. Al cruzarlo con el registro eran **26**
+  (30 defectos menos los 4 que ya tenían tarjeta). Se detectó contando las filas del registro y se corrigió antes de crear las tarjetas.
+- **Un informe que decía 0 issues Blocker.** El informe de ejecución afirmaba que SonarCloud no tenía issues Blocker. Al leer la API de
+  SonarCloud había uno (SON-08, un *code smell*): se corrigió y quedó registrado como defecto.
+- **Una prueba que falló en local y no en el CI.** `DatosPersonalesTest.unTextoLargoSinArrobaSeProcesaAlInstante` falló dos veces en la
+  máquina cargada. No se dio por buena ni por rota: se corrió sola (3 de 3), se miró el CI y se dejó escrito que es sensible a la carga.
+  **No se pudo repetir con la máquina en reposo**, así que es una interpretación, no una confirmación.
+
+## IA por usar (plan, Eje E, 8.2) — propuesta, el equipo la confirma
+
+| Qué | Objetivo medible | Riesgo que se controla |
+|---|---|---|
+| Generar casos de prueba borrador a partir de cada criterio de aceptación | Cubrir los 130 criterios y subir los casos negativos o de borde por encima del 44 % actual | Que sean casos triviales: cada caso se revisa y se firma, y solo cuenta si hay test ejecutado |
+| Triage de defectos: sugerir severidad y causa raíz al registrarlos | Registrar cada defecto el mismo día en que aparece | Que la severidad sea optimista: la confirma el QA |
+| Mutación y revisión: pedir tests que maten los mutantes que sobreviven | Subir el mutation score por encima del 88,5 % | Tests que mockean la clase bajo prueba o con aserciones triviales (se anulan según los criterios) |
+| Pruebas visuales automáticas de las pantallas | Detectar regresiones de la interfaz entre versiones | Falsos positivos por cambios de contenido |
+
 
 ## IA dentro del producto (funcionalidad)
 
