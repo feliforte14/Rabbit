@@ -340,6 +340,22 @@ jobs:
         run: |
           set -a; . ../.env; set +a
           node_modules/.bin/playwright test tests/accesibilidad.spec.js
+      - name: Pantallas de carga de datos e inyección en formularios (E2E-12 a 14, SEG-7 a 9)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env:
+          JUNIT: ../target/e2e/junit-pendientes.xml
+        run: |
+          set -a; . ../.env; set +a
+          node_modules/.bin/playwright test tests/pendientes.spec.js
+      - name: Prueba del manual de usuario (MAN-1 a 6)
+        if: ${{ !cancelled() }}
+        working-directory: e2e
+        env:
+          JUNIT: ../target/e2e/junit-manual.xml
+        run: |
+          set -a; . ../.env; set +a
+          node_modules/.bin/playwright test tests/manual.spec.js
       - name: Lighthouse
         # También si axe falló: así el informe trae las dos miradas.
         if: ${{ !cancelled() }}
@@ -347,6 +363,9 @@ jobs:
         run: |
           set -a; . ../.env; set +a
           node lighthouse.js
+      - name: Resiliencia del broker (el tópico rechaza los envíos y los avisos salen solos)
+        if: ${{ !cancelled() }}
+        run: scripts/testing/resiliencia-broker.sh
       - name: Resumen
         if: always()
         run: |
