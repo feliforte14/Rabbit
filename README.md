@@ -1,10 +1,10 @@
 # Rabbit — Qué se pide para el lunes y dónde estamos
 
-**Entrega y presentación: lunes 30/11/2026.** Estado al domingo 29/11/2026, sobre el commit `6e78693` de `main`, donde ya está el tag `v1.0-final`.
+**Entrega y presentación: lunes 30/11/2026.** Estado al domingo 29/11/2026, sobre el commit `e57a623` de `main`, donde está el tag `v1.0-final`.
 Leyenda: ✅ listo y verificado · ⚠️ listo con una salvedad que hay que saber decir · ⏳ falta, y lo tiene que hacer una persona del equipo.
 
 ## En una frase
-Todo lo técnico está terminado y medido. Desde el viernes se cerraron el tag final, el ensayo de la demo, el ensayo del desafío de heterogeneidad, la base de Docker limpia y el seguimiento (el equipo lleva Trello, no Jira; el QA es Felipe Forte). **Falta la declaración de IA de cada integrante** y **decidir cuándo publicar en `main` el registro de defectos con los enlaces de Trello** (ver G8).
+Todo lo técnico está terminado y medido. Desde el viernes se cerraron el tag final, el ensayo de la demo, el ensayo del desafío de heterogeneidad, la base de Docker limpia y el seguimiento (el equipo lleva Trello, no Jira; el QA es Felipe Forte). El registro de defectos con los enlaces de Trello y los diagramas con bandeja de salida y DLQ ya están en `main`. **Falta la declaración de IA de cada integrante**, y registrar la fecha y el responsable de la rotación de las claves expuestas.
 
 ## 1. Lo que pide la consigna, punto por punto
 
@@ -29,20 +29,20 @@ Todo lo técnico está terminado y medido. Desde el viernes se cerraron el tag f
 | Seguridad (ZAP) | Sin alertas High | 0 High en baseline y en API; las advertencias están justificadas | ✅ |
 | Accesibilidad (Lighthouse) | ≥90 | 100 en las pantallas medidas (informe) | ✅ |
 | Defectos abiertos | Sin Blocker/Critical, hasta 3 Major con workaround | 0 abiertos | ✅ |
-| Documentación completa | Plan de pruebas, trazabilidad, defectos, manual | Hecha; manual de usuario aparte del repo. Los ids están preparados (ver G8) pero no publicados; falta escribir el nombre del QA en `PLAN-DE-PRUEBAS.md` | ⚠️ |
+| Documentación completa | Plan de pruebas, trazabilidad, defectos, manual | Hecha; manual de usuario aparte del repo. Los ids de los defectos ya están cargados (ver G8); falta escribir el nombre del QA en `PLAN-DE-PRUEBAS.md` | ⚠️ |
 | Defensa individual | Cada integrante explica su parte | Depende de cada uno | ⏳ |
 
 ### Ensayo de entrega G1–G8
 | Código | Se pide | Estado |
 |---|---|---|
 | G1 | Build reproducible con un solo comando | ✅ verificado en CI (job del `.env`) |
-| G2 | Tag `v1.0-final` en `main` | ✅ creado el 29/11 sobre `6e78693` (anotado y publicado). Si se publica algo más en `main`, el tag queda un commit atrás |
+| G2 | Tag `v1.0-final` en `main` | ✅ sobre `e57a623` (movido el 29/11 al incluir el registro y los diagramas; anotado y publicado). Si se publica algo más en `main`, el tag queda un commit atrás |
 | G3 | CI en verde | ✅ ver nota abajo |
 | G4 | Seguimiento al día y QA designado | ✅ Trello al día (confirmado por Felipe) y QA: Felipe Forte |
 | G5 | Sin secretos en el historial | ✅ gitleaks en CI |
 | G6 | Demo en vivo | ✅ ensayo realizado (confirmado por Felipe el 29/11). Igual hay que poder explicar cada punto de la sección 3 |
 | G7 | Declaración de uso de IA | ⏳ falta la parte de cada integrante |
-| G8 | Informe honesto | ⚠️ los 30 defectos de `docs/testing/REGISTRO-DE-DEFECTOS.md` ya tienen su enlace corto de Trello (una tarjeta por defecto, etiqueta *Defecto*; RES-01 y RES-02 comparten la tarjeta SEC-11). **El cambio está preparado pero no publicado en `main`**: al publicarlo se vuelve a ejecutar el CI y `v1.0-final` habría que moverlo |
+| G8 | Informe honesto | ✅ los 30 defectos de `docs/testing/REGISTRO-DE-DEFECTOS.md` tienen su enlace corto de Trello (una tarjeta por defecto, etiqueta *Defecto*; RES-01 y RES-02 comparten la tarjeta SEC-11), publicado en `main` |
 
 **Nota sobre el CI:** la corrida en `6e78693` pasó en verde completa: CI (los 8 jobs, incluidos Mutación y SonarCloud), Seguridad, Carga y CodeQL. El domingo 29/11 se volvió a verificar: `mvn test` en local dio 1.281 tests sin fallas ni omitidos, y el workflow **Estabilidad** (3 vueltas seguidas del CI) pasó en verde. El viernes un job falló dos veces (E2E y Carga) porque Maven Central devolvió un error (429) al bajar el driver de PostgreSQL, y el 23/11 una corrida de Estabilidad falló porque Chrome no levantó en el runner (Lighthouse). Ninguna fue del código y pasaron al reintentar. Si pasa de nuevo, reintenten el job (`Re-run failed jobs` en GitHub) y no toquen nada. Se decidió no cambiar el Dockerfile para no sumar riesgo.
 
@@ -92,9 +92,9 @@ Cada fila es un tipo de prueba que corre en GitHub Actions (salvo la primera, qu
 | # | Pendiente | Estado | Quién |
 |---|---|---|---|
 | 1 | Seguimiento al día (G4) | ✅ hecho | Felipe |
-| 2 | Ids en el registro de defectos (G8): 30 enlaces de Trello | ⚠️ preparado, falta publicarlo en `main` | Felipe, con aviso al equipo |
+| 2 | Ids en el registro de defectos (G8): 30 enlaces de Trello | ✅ publicado en `main` (`7c16e71`) | Felipe |
 | 3 | Completar la declaración de uso de IA **de cada integrante** en `docs/consigna/USO-DE-IA.md` (G7). Cada uno escribe lo suyo, con honestidad | ⏳ | **Todos** |
-| 4 | Tag `v1.0-final` en `main` (G2) | ✅ creado sobre `6e78693` | Felipe |
+| 4 | Tag `v1.0-final` en `main` (G2) | ✅ sobre `e57a623` | Felipe |
 
 ### 🟠 Importantes
 | # | Pendiente | Estado | Quién |
@@ -115,7 +115,9 @@ Cada fila es un tipo de prueba que corre en GitHub Actions (salvo la primera, qu
 | 10 | Base de Docker limpia: reiniciada el 29/11 (0 pedidos y los 7 usuarios de la semilla). **Repetirla justo antes de presentar si se la usó para ensayar** (comando en la sección 5) |
 
 ### Estado del Trello (29/11)
-Tablero: <https://trello.com/b/9RM3cIkR/rabbit>. To do: 4 (declaración de IA, ids de Trello en el registro, actualizar diagramas con bandeja de salida y DLQ, rotación de las claves expuestas). Pendiente Testing: 1 (días gratis y recargo por stock antiguo: falta que el equipo confirme 7 días, 120 días y 50 %). Testing OK: 77, de las cuales 26 son tarjetas de defectos con la etiqueta *Defecto*. SECs: 11.
+Tablero: <https://trello.com/b/9RM3cIkR/rabbit>. To do: 2 (la declaración de IA, y la rotación de las claves expuestas). Pendiente Testing: 1 (días gratis y recargo por stock antiguo: falta que el equipo confirme 7 días, 120 días y 50 %). Testing OK: 79, de las cuales 26 son tarjetas de defectos con la etiqueta *Defecto*. SECs: 11.
+
+**Rotación de las claves expuestas (verificación del 29/11):** gitleaks con las reglas propias no encuentra secretos en el historial de todas las ramas (287 commits) ni en los archivos actuales, y la consola de management de WildFly responde 401 sin credenciales y con las de por defecto. Lo que **no** se pudo comprobar es que las contraseñas viejas estén rotadas en Supabase y en cada WildFly: eso exigiría probarlas contra la base compartida. Falta registrar la fecha y el responsable de cada rotación en `docs/seguridad/INCIDENTE-2026-10-27-SECRETOS-EN-HISTORIAL.md`.
 
 ## 3. Ensayo de la demo en vivo (G6)
 Hay que mostrar y poder explicar cada una de estas cuatro cosas:
