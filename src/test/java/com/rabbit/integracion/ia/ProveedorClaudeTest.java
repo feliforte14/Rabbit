@@ -113,6 +113,6 @@ class ProveedorClaudeTest {
 
     @Test
     void elTimeoutPorDefectoEsDeCincoSegundos() {
-        assertEquals(Duration.ofSeconds(5), ProveedorClaude.TIMEOUT);
+        assertEquals(Duration.ofSeconds(5), ProveedorClaude.TIMEOUT_POR_DEFECTO);
     }
 }

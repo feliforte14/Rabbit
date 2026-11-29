@@ -25,7 +25,7 @@ import java.time.Duration;
 
 public class ProveedorClaude implements ProveedorIa {
 
-    public static final Duration TIMEOUT = Duration.ofSeconds(5);
+    public static final Duration TIMEOUT_POR_DEFECTO = Duration.ofSeconds(5);
     static final String URL_POR_DEFECTO = "https://api.anthropic.com/v1/messages";
     static final String MODELO_POR_DEFECTO = "claude-haiku-5-5";
 
@@ -34,7 +34,7 @@ public class ProveedorClaude implements ProveedorIa {
     private final HttpClient http;
 
     public ProveedorClaude(String clave) {
-        this(clave, TIMEOUT);
+        this(clave, TIMEOUT_POR_DEFECTO);
     }
 
     // Para los tests: un timeout corto, así no hay que esperar 5 s de verdad.
