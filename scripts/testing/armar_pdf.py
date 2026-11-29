@@ -6,7 +6,8 @@ Uso (desde la raíz del repo):
 
 Necesita `pandoc`, Google Chrome (modo headless) y `pdftotext` (para los números de página del índice).
 Si cambia un documento, se vuelve a correr. Los links relativos entre documentos se convierten en
-links al repositorio en GitHub.
+links al repositorio en GitHub. El diseño sigue el de la documentación funcional del grupo
+(azul #1f3864, naranja #e07020, barra lateral degradada, tablas con cabecera azul y pie «N / total»).
 """
 import base64
 import html
@@ -20,119 +21,134 @@ from datetime import date
 REPO = "https://github.com/feliforte14/Rabbit"
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GRUPO, DOMINIO = "9", "Logistica"
+VERSION = "1.0"
 SALIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(f"~/Desktop/Clase15_Grupo{GRUPO}_{DOMINIO}_Testing.pdf")
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+DISENO = os.path.join(RAIZ, "docs/testing/evidencia/diseno")
 
-INTEGRANTES = [("Felipe Forte", "QA responsable"), ("Florencia Ayala", ""), ("Facundo Larghero", ""), ("Juan Aragón", "")]
+# (n.º, integrante, legajo, carrera): los mismos datos que la documentación funcional del grupo
+INTEGRANTES = [("1", "Florencia Ayala", "1113600"), ("2", "Felipe Forte", "1136381"),
+               ("3", "Juan Aragon", "1166130"), ("4", "Facundo Larghero", "1139770")]
+CARRERA = "Ing. en Informática"
+DOCENTE = "Matías Gabriel Ruiz"
 
-# (clave, chip, título, [documentos], apaisada)
+# (clave, etiqueta, título, descripción para el índice, [documentos], apaisada)
 SECCIONES = [
-    ("cumpl", "Resumen", "Cumplimiento de los criterios", ["docs/testing/CUMPLIMIENTO-DE-CRITERIOS.md"], False),
-    ("e1", "Entregable 1", "Plan y estrategia de pruebas", ["docs/testing/PLAN-DE-PRUEBAS.md"], False),
-    ("e2", "Entregable 2", "Matriz de trazabilidad", ["docs/testing/MATRIZ-DE-TRAZABILIDAD.md"], True),
-    ("e3", "Entregable 3", "Especificación de casos", ["docs/testing/ESPECIFICACION-DE-CASOS.md"], True),
-    ("e4", "Entregable 4", "Informe de ejecución", ["docs/testing/INFORME-DE-EJECUCION.md"], False),
-    ("e5", "Entregable 5", "Registro de defectos", ["docs/testing/REGISTRO-DE-DEFECTOS.md"], True),
-    ("e6", "Entregable 6", "Informe de seguridad", ["docs/seguridad/INFORME-SEGURIDAD.md"], False),
-    ("e7", "Entregable 7", "Declaración y plan de IA", ["docs/consigna/USO-DE-IA.md", "docs/testing/PRUEBAS-DE-IA.md"], False),
-    ("e8", "Entregable 8", "Lecciones aprendidas", ["docs/testing/LECCIONES-APRENDIDAS.md"], False),
+    ("cumpl", "Resumen", "Cumplimiento de los criterios", "G1 a G9 y ejes A a E, con la evidencia de cada uno", ["docs/testing/CUMPLIMIENTO-DE-CRITERIOS.md"], False),
+    ("e1", "Entregable 1", "Plan y estrategia de pruebas", "Alcance, niveles, entornos, riesgos y criterios de entrada y salida", ["docs/testing/PLAN-DE-PRUEBAS.md"], False),
+    ("e2", "Entregable 2", "Matriz de trazabilidad", "37 historias hasta su test automatizado, resultado y defecto", ["docs/testing/MATRIZ-DE-TRAZABILIDAD.md"], True),
+    ("e3", "Entregable 3", "Especificación de casos", "130 casos en Dado / Cuando / Entonces; 44 % negativos o de borde", ["docs/testing/ESPECIFICACION-DE-CASOS.md"], True),
+    ("e4", "Entregable 4", "Informe de ejecución", "Totales por nivel, cobertura, mutación, Sonar, carga y estabilidad", ["docs/testing/INFORME-DE-EJECUCION.md"], False),
+    ("e5", "Entregable 5", "Registro de defectos", "31 defectos con su tarjeta de Trello, causa raíz y evidencia", ["docs/testing/REGISTRO-DE-DEFECTOS.md"], True),
+    ("e6", "Entregable 6", "Informe de seguridad", "Matriz de criterios SEC, ZAP, dependencias y secretos", ["docs/seguridad/INFORME-SEGURIDAD.md"], False),
+    ("e7", "Entregable 7", "Declaración y plan de IA", "Declaración del equipo, plan y pruebas de la IA del producto", ["docs/consigna/USO-DE-IA.md", "docs/testing/PRUEBAS-DE-IA.md"], False),
+    ("e8", "Entregable 8", "Lecciones aprendidas", "Tres defectos que llegaron tarde y la prueba que los habría atrapado", ["docs/testing/LECCIONES-APRENDIDAS.md"], False),
 ]
 
 EVIDENCIA = [
-    ("sonarcloud-quality-gate-2026-11-29.jpg", "SonarCloud: Quality Gate aprobado (\"Passed: All conditions passed\"), 225 issues abiertos y 0,7 % de duplicación. Captura del 29/11/2026."),
-    ("ci-e57a623-2026-11-29.jpg", "GitHub Actions: workflow CI sobre el commit e57a623 (rama main), éxito en 8 min 26 s, con los jobs de build, SonarCloud, secretos, compose, contrato y E2E."),
-    ("estabilidad-e57a623-2026-11-29.jpg", "GitHub Actions: workflow Estabilidad sobre e57a623, las 3 vueltas del CI y la comparación en verde (13 min 6 s): 0 pruebas inestables."),
+    ("sonarcloud-quality-gate-2026-11-29.jpg", "Figura 1 · SonarCloud: Quality Gate aprobado («Passed: All conditions passed»), 225 issues abiertos y 0,7 % de duplicación. Captura del 29/11/2026."),
+    ("ci-e57a623-2026-11-29.jpg", "Figura 2 · GitHub Actions: workflow CI sobre el commit e57a623 (rama main), éxito en 8 min 26 s, con los jobs de build, SonarCloud, secretos, compose, contrato y E2E."),
+    ("estabilidad-e57a623-2026-11-29.jpg", "Figura 3 · GitHub Actions: workflow Estabilidad sobre e57a623, las 3 vueltas del CI y la comparación en verde (13 min 6 s): 0 pruebas inestables."),
 ]
 
-CIFRAS = [
-    ("1281", "pruebas unitarias", "0 fallas"),
-    ("51", "pruebas de integración", "base y broker reales"),
-    ("25", "pruebas de punta a punta", "Playwright + axe"),
-    ("98,2 %", "cobertura de negocio", "ramas 92,1 %"),
-    ("88,5 %", "mutación (PIT)", "mínimo 60 %"),
-    ("73 ms", "p95 bajo carga", "0 % de errores"),
-    ("OK", "Quality Gate", "SonarCloud"),
-    ("100", "accesibilidad", "9 pantallas"),
-    ("3 / 3", "vueltas sin pruebas inestables", "Estabilidad"),
-    ("0", "defectos abiertos", "31 registrados"),
-]
-
-# semáforo de G1 a G9 (resumen; el detalle está en CUMPLIMIENTO-DE-CRITERIOS.md)
-SEMAFORO = [("G1", "Build en un comando", "ok"), ("G2", "Etiqueta de release", "ok"), ("G3", "CI en verde", "ok"),
-            ("G4", "Entregables", "ok"), ("G5", "Seguimiento (Trello)", "parcial"), ("G6", "Sin secretos", "ok"),
-            ("G7", "Demo en vivo", "ok"), ("G8", "Declaración de IA", "falta"), ("G9", "Honestidad", "ok")]
+# franjas de cifras de la página 2 (todas medidas sobre v1.0-final, 29/11/2026)
+FRANJA_1 = [("Historias", "37"), ("Criterios", "130"), ("Casos de prueba", "130"), ("Unitarias", "1281"), ("Integración", "51"), ("Punta a punta", "25"), ("Defectos", "31")]
+FRANJA_2 = [("Cobertura", "98,2 %"), ("Mutación", "88,5 %"), ("p95 en carga", "73 ms"), ("Quality Gate", "OK"), ("Accesibilidad", "100"), ("Estabilidad", "3 / 3"), ("Abiertos", "0")]
 
 CSS = """
-@page { size: A4 portrait; margin: 13mm 13mm 15mm 13mm;
-  @bottom-left { content: "Rabbit · Grupo 9 · Criterios de testing"; font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; }
-  @bottom-right { content: "Página " counter(page); font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; } }
-@page apaisada { size: A4 landscape; margin: 9mm 10mm 13mm 10mm;
-  @bottom-left { content: "Rabbit · Grupo 9 · Criterios de testing"; font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; }
-  @bottom-right { content: "Página " counter(page); font: 7.5pt Helvetica, Arial, sans-serif; color: #7b8794; } }
+@page { size: A4 portrait; margin: 15mm 15mm 17mm 15mm;
+  @bottom-left { content: "Rabbit · Criterios de testing · Grupo 09"; font: 8pt Helvetica, Arial, sans-serif; color: #8a94a3; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Helvetica, Arial, sans-serif; color: #8a94a3; } }
+@page apaisada { size: A4 landscape; margin: 10mm 11mm 14mm 11mm;
+  @bottom-left { content: "Rabbit · Criterios de testing · Grupo 09"; font: 8pt Helvetica, Arial, sans-serif; color: #8a94a3; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Helvetica, Arial, sans-serif; color: #8a94a3; } }
 @page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
-:root { --tinta: #14213d; --acento: #0e7c86; --suave: #eef4f6; --linea: #d3dde2; --texto: #1d2733; --gris: #5b6773; }
+:root { --azul: #1f3864; --naranja: #e07020; --texto: #2b2f36; --gris: #6b7480; --linea: #dde4ee; --fondo: #f6f8fb; }
 * { box-sizing: border-box; }
-body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9pt; line-height: 1.38; color: var(--texto); margin: 0; }
-h1 { font-size: 18pt; color: var(--tinta); margin: 4px 0 10px; line-height: 1.2; }
-h2 { font-size: 12pt; color: var(--tinta); margin: 13px 0 5px; padding-bottom: 3px; border-bottom: 2px solid var(--acento); }
-h3 { font-size: 10.8pt; color: var(--acento); margin: 12px 0 4px; }
-h4 { font-size: 10pt; color: var(--tinta); margin: 10px 0 3px; }
+body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.2pt; line-height: 1.42; color: var(--texto); margin: 0; }
+h1 { font-size: 21pt; color: var(--azul); margin: 2px 0 12px; padding-bottom: 7px; border-bottom: 1.4px solid var(--naranja); line-height: 1.15; }
+h2 { font-size: 13.5pt; color: var(--azul); margin: 16px 0 6px; line-height: 1.2; }
+h3 { font-size: 11pt; color: var(--azul); margin: 12px 0 4px; }
+h4 { font-size: 9.8pt; color: var(--azul); margin: 9px 0 3px; }
 p { margin: 5px 0 7px; }
 ul, ol { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
-a { color: #0b5ea8; text-decoration: none; }
-code { font-family: Menlo, Consolas, monospace; font-size: 8pt; background: #eceff3; padding: 0 3px; border-radius: 3px; overflow-wrap: anywhere; }
-pre { background: #eceff3; padding: 7px 9px; border-radius: 4px; font-size: 7.8pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+a { color: #1f4f8f; text-decoration: underline; text-decoration-color: #9db3d3; }
+strong { color: #1d2430; }
+code { font-family: Menlo, Consolas, monospace; font-size: 7.9pt; background: #eef1f5; padding: 0 3px; border-radius: 3px; overflow-wrap: anywhere; color: #2b3a55; }
+pre { background: #eef1f5; padding: 7px 9px; border-radius: 4px; font-size: 7.8pt; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre code { background: none; padding: 0; }
-blockquote { border-left: 4px solid var(--acento); background: var(--suave); margin: 8px 0; padding: 5px 12px; color: #33424f; }
+blockquote { border-left: 3px solid var(--naranja); background: var(--fondo); margin: 8px 0; padding: 5px 12px; color: #3b4452; }
 hr { border: 0; border-top: 1px solid var(--linea); margin: 14px 0; }
-table { border-collapse: collapse; width: 100%; margin: 5px 0 9px; font-size: 7.8pt; }
-th { background: var(--tinta); color: #fff; text-align: left; padding: 3px 5px; font-weight: 600; }
-td { border: 1px solid var(--linea); padding: 2px 5px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.3; }
-tr:nth-child(even) td { background: #f6f9fa; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 11px; font-size: 8pt; }
+th { background: var(--azul); color: #fff; text-align: left; padding: 5px 6px; font-weight: 700; }
+td { border-bottom: 1px solid var(--linea); padding: 3.5px 6px; vertical-align: top; overflow-wrap: anywhere; line-height: 1.32; }
+tr:nth-child(even) td { background: #f9fbfd; }
 tr { page-break-inside: avoid; }
 thead { display: table-header-group; }
+td:first-child { color: var(--azul); }
 img { max-width: 100%; }
 
-/* portada */
-.portada { page: portada; page-break-after: always; height: 297mm; position: relative; background: #fff; }
-.portada .banda { background: var(--tinta); color: #fff; padding: 34mm 22mm 14mm; }
-.portada .etiqueta { font-size: 10pt; letter-spacing: 2px; text-transform: uppercase; color: #8fd3d9; margin-bottom: 8px; }
-.portada h1 { color: #fff; font-size: 30pt; line-height: 1.1; margin: 0 0 10px; }
-.portada .lema { font-size: 13pt; color: #cfe6ea; }
-.portada .acento { height: 5px; background: var(--acento); }
-.portada .cuerpo { padding: 14mm 22mm; }
-.portada h2 { border: 0; font-size: 11pt; color: var(--acento); text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px; }
-.integrantes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.integrante { border: 1px solid var(--linea); border-left: 4px solid var(--acento); border-radius: 4px; padding: 7px 12px; min-width: 150px; background: var(--suave); }
-.integrante b { display: block; font-size: 11pt; color: var(--tinta); } .integrante span { font-size: 8.5pt; color: var(--gris); }
-.datos { width: 100%; font-size: 9.5pt; margin: 4px 0 14px; } .datos td { border: 0; border-bottom: 1px solid var(--linea); padding: 5px 4px; background: none !important; } .datos td:first-child { color: var(--gris); width: 32%; }
-.aviso { background: #fff6e0; border: 1px solid #e3b95f; border-radius: 4px; padding: 7px 12px; font-size: 9pt; margin-top: 10px; }
+/* píldoras de prioridad (Must / Should / Could) */
+.pill { display: inline-block; font-size: 7pt; font-weight: 700; border-radius: 9px; padding: 1px 8px; line-height: 1.35; white-space: nowrap; }
+.pill.must { background: var(--azul); color: #fff; } .pill.should { background: var(--naranja); color: #fff; } .pill.could { background: #dde4ee; color: #3b4a63; }
 
-/* índice y resumen */
+/* portada: barra lateral degradada, logos y tabla de integrantes */
+.portada { page: portada; page-break-after: always; height: 297mm; position: relative; padding: 30mm 20mm 0 27mm; }
+.portada .barra { position: absolute; left: 0; top: 0; width: 7.5mm; height: 297mm; background: linear-gradient(180deg, #253a63 0%, #945c45 55%, #dd6f21 100%); }
+.portada .uade { height: 24mm; display: block; margin-bottom: 36mm; }
+.portada .linea { font-size: 10.5pt; letter-spacing: 1.2px; color: #4a5565; text-transform: uppercase; margin-bottom: 14px; }
+.portada h1 { font-size: 29pt; border: 0; padding: 0; margin: 0 0 12px; line-height: 1.12; }
+.portada .sub { font-size: 12pt; font-weight: 700; color: var(--naranja); margin-bottom: 12mm; }
+.portada .rabbit { height: 46mm; display: block; margin-bottom: 20mm; }
+.portada table { margin: 0 0 8mm; font-size: 9.6pt; } .portada th { padding: 7px 9px; } .portada td { padding: 6px 9px; }
+.portada .pie { display: flex; justify-content: space-between; font-size: 8.5pt; color: #4a5565; margin-top: 4mm; }
+
+/* página 2: datos, cadena de trazabilidad, franjas de cifras e índice */
 .pagina { page-break-before: always; }
-.toc { width: 100%; font-size: 10pt; border-collapse: collapse; } .toc td { border: 0; border-bottom: 1px dotted #b5c1c9; padding: 6px 2px; background: none !important; }
-.toc td.n { color: var(--acento); font-weight: 700; width: 120px; } .toc td.p { text-align: right; width: 50px; color: var(--gris); }
-.cifras { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
-.cifra { flex: 1 1 130px; min-width: 130px; border: 1px solid var(--linea); border-top: 4px solid var(--acento); border-radius: 5px; padding: 8px 10px; background: #fff; }
-.cifra b { display: block; font-size: 19pt; color: var(--tinta); line-height: 1.1; } .cifra span { font-size: 8.5pt; color: var(--texto); display: block; } .cifra i { font-size: 7.8pt; color: var(--gris); font-style: normal; }
-.semaforo { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
-.sem { border-radius: 4px; padding: 5px 9px; font-size: 8.5pt; color: #fff; min-width: 128px; } .sem b { display: block; font-size: 10pt; }
-.sem.ok { background: #1c7a45; } .sem.parcial { background: #b36b00; } .sem.falta { background: #b3261e; }
-.leyenda { font-size: 8.5pt; color: var(--gris); }
+.encabezado { font-weight: 700; font-size: 9.6pt; color: #1d2430; margin: 0 0 8px; }
+.dato td:first-child { width: 22%; color: var(--texto); } .dato th { font-size: 8.6pt; }
+.cadena { display: flex; align-items: stretch; gap: 3px; margin: 8px 0 12px; }
+.cadena .caja { flex: 1; border: 1.2px solid var(--azul); border-radius: 5px; padding: 6px 4px; text-align: center; background: #fff; }
+.cadena .caja b { display: block; font-size: 9pt; color: var(--azul); } .cadena .caja span { font-size: 6.9pt; color: var(--gris); display: block; line-height: 1.2; }
+.cadena .caja.fin { border-color: var(--naranja); background: #fff6ef; } .cadena .caja.fin b { color: var(--naranja); }
+.cadena .flecha { align-self: center; color: var(--naranja); font-size: 10pt; }
+.franja { width: 100%; margin: 6px 0 4px; } .franja th { text-align: center; font-size: 7.8pt; padding: 6px 4px; line-height: 1.2; }
+.franja td { text-align: center; font-size: 15pt; font-weight: 700; color: var(--azul); border-bottom: 1px solid var(--linea); padding: 7px 2px; background: #fff !important; }
+.indice-titulo { font-size: 17pt; color: var(--azul); border-bottom: 1.4px solid var(--naranja); padding-bottom: 5px; margin: 14px 0 10px; font-weight: 700; }
+.indice { column-count: 2; column-gap: 16mm; }
+.entrada { break-inside: avoid; margin-bottom: 7px; }
+.entrada .fila { display: flex; align-items: baseline; font-weight: 700; color: var(--azul); font-size: 9.6pt; }
+.entrada .fila .p { flex: none; } .entrada .fila .t { flex: none; padding-right: 3px; }
+.entrada .fila .pt { flex: 1; border-bottom: 1px dotted #9aa6b6; margin: 0 4px 3px; }
+.entrada .desc { font-size: 7.9pt; color: var(--gris); margin-left: 0; line-height: 1.25; }
 
 /* secciones */
 .seccion { page-break-before: always; }
 .seccion.apaisada { page: apaisada; }
-.chip { display: inline-block; background: var(--acento); color: #fff; font-size: 8pt; letter-spacing: 1px; text-transform: uppercase; padding: 2px 9px; border-radius: 10px; margin-bottom: 3px; }
+.etiqueta { font-size: 8.6pt; letter-spacing: 1.6px; text-transform: uppercase; color: var(--naranja); font-weight: 700; margin-bottom: 1px; }
 .registro td:first-child, .registro th:first-child { min-width: 54px; overflow-wrap: normal; }
-.registro td:nth-child(2) { min-width: 100px; font-size: 7pt; overflow-wrap: normal; }
-.seccion:not(.apaisada) td:first-child { min-width: 80px; overflow-wrap: normal; }
+.registro td:nth-child(2) { min-width: 100px; font-size: 6.9pt; overflow-wrap: normal; }
 .espec td:nth-child(1), .espec td:nth-child(2), .espec td:nth-last-child(2), .espec td:nth-last-child(1) { white-space: nowrap; }
-.apaisada table { font-size: 6.9pt; } .apaisada td { padding: 1.5px 4px; line-height: 1.25; }
+.seccion:not(.apaisada) td:first-child { min-width: 80px; overflow-wrap: normal; }
+.apaisada table { font-size: 6.9pt; } .apaisada td { padding: 2px 4px; line-height: 1.25; } .apaisada th { padding: 4px 5px; }
 .apaisada td:first-child, .apaisada th:first-child { min-width: 46px; overflow-wrap: normal; }
-figure { margin: 6px 0 9px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 66mm; width: auto; display: block; }
-figcaption { font-size: 8.6pt; color: var(--gris); margin-top: 4px; }
+figure { margin: 6px 0 10px; page-break-inside: avoid; } figure img { border: 1px solid var(--linea); border-radius: 4px; max-height: 64mm; width: auto; display: block; }
+figcaption { font-size: 8.4pt; color: var(--gris); margin-top: 4px; }
 """
+
+
+def b64(nombre, mime="image/png"):
+    ruta = os.path.join(DISENO, nombre)
+    return f"data:{mime};base64,{base64.b64encode(open(ruta, 'rb').read()).decode()}" if os.path.exists(ruta) else ""
+
+
+def pildoras(h):
+    """Convierte Must / Should / Could (solos o como «Alta (Must)») en píldoras de color."""
+    def cambia(m):
+        nivel = m.group(2).lower()
+        return f'{m.group(1)}<span class="pill {nivel}">{m.group(2)}</span></td>'
+    h = re.sub(r"(<td[^>]*>)(?:\w+ \()?(Must|Should|Could)\)?</td>", cambia, h)
+    return h
 
 
 def md_a_html(ruta_rel):
@@ -157,7 +173,7 @@ def md_a_html(ruta_rel):
     if registro:  # el enlace corto de Trello se muestra abreviado; el link sigue completo
         texto = re.sub(r"(?<![(\[])https://trello\.com/c/(\w+)", lambda m: f"[trello.com/c/{m.group(1)}](https://trello.com/c/{m.group(1)})", texto)
     out = subprocess.run(["pandoc", "-f", "gfm", "-t", "html"], input=texto, capture_output=True, text=True, check=True)
-    h = out.stdout
+    h = pildoras(out.stdout)
     if "ESPECIFICACION-DE-CASOS" in ruta_rel:
         return f'<div class="espec">{h}</div>'
     return f'<div class="registro">{h}</div>' if registro else h
@@ -169,53 +185,58 @@ def commit():
 
 
 def portada():
-    ints = "".join(f'<div class="integrante"><b>{html.escape(n)}</b><span>{html.escape(r) or "Integrante"}</span></div>' for n, r in INTEGRANTES)
-    return f"""<section class="portada">
-<div class="banda"><div class="etiqueta">TP Obligatorio · Clase 15 · Prueba del sistema</div>
+    filas = "".join(f"<tr><td>{n}</td><td>{html.escape(nom)}</td><td>{leg}</td><td>{CARRERA}</td></tr>" for n, nom, leg in INTEGRANTES)
+    return f"""<section class="portada"><div class="barra"></div>
+<img class="uade" src="{b64('logo-uade.png')}"/>
+<div class="linea">Desarrollo de Aplicaciones II · 3.4.218 · Prueba del sistema (Clase 15)</div>
 <h1>Criterios de Testing y Aseguramiento de Calidad</h1>
-<div class="lema">Rabbit · plataforma de logística de última milla</div></div>
-<div class="acento"></div>
-<div class="cuerpo">
-<h2>Integrantes · Grupo {GRUPO}</h2><div class="integrantes">{ints}</div>
-<h2>Datos del documento</h2>
-<table class="datos">
-<tr><td>Materia</td><td>Desarrollo de Aplicaciones II (3.4.218) · UADE · 2.º cuatrimestre 2026</td></tr>
-<tr><td>Dominio</td><td>{DOMINIO}</td></tr>
-<tr><td>QA responsable</td><td>Felipe Forte</td></tr>
-<tr><td>Versión probada</td><td>Etiqueta <code>v1.0-final</code> · commit <code>{commit()}</code></td></tr>
-<tr><td>Fecha</td><td>{date.today().strftime('%d/%m/%Y')}</td></tr>
-<tr><td>Estructura</td><td>ISO/IEC/IEEE 29119-3 · archivo <code>Clase15_Grupo{GRUPO}_{DOMINIO}_Testing.pdf</code></td></tr>
-<tr><td>Repositorio</td><td><a href="{REPO}">{REPO}</a></td></tr>
-<tr><td>Seguimiento</td><td><a href="https://trello.com/b/9RM3cIkR/rabbit">trello.com/b/9RM3cIkR/rabbit</a> (aceptado por la cátedra en lugar de Jira)</td></tr>
-</table>
-<div class="aviso"><b>Pendientes declarados.</b> La declaración de uso de IA de cada integrante (G8), confirmar en SonarCloud la corrección
-del defecto SON-08 y registrar la fecha y el responsable de la rotación de las claves expuestas. El resto está medido y documentado;
-donde algo no se pudo verificar, el documento lo dice.</div>
-</div></section>"""
-
-
-def indice(paginas):
-    filas = ""
-    for clave, chip, titulo, _, _ in SECCIONES:
-        filas += f'<tr><td class="n">{html.escape(chip)}</td><td>{html.escape(titulo)}</td><td class="p">{paginas.get(clave, "")}</td></tr>'
-    filas += f'<tr><td class="n">Anexo A</td><td>Enlaces</td><td class="p">{paginas.get("anexoA", "")}</td></tr>'
-    filas += f'<tr><td class="n">Anexo B</td><td>Evidencia gráfica</td><td class="p">{paginas.get("anexoB", "")}</td></tr>'
-    cifras = "".join(f'<div class="cifra"><b>{n}</b><span>{t}</span><i>{s}</i></div>' for n, t, s in CIFRAS)
-    sem = "".join(f'<div class="sem {e}"><b>{c}</b>{html.escape(t)}</div>' for c, t, e in SEMAFORO)
-    return f"""<section class="pagina"><h1>Contenido</h1><table class="toc">{filas}</table>
-<h2>Resumen ejecutivo</h2>
-<p>Cifras medidas sobre <code>v1.0-final</code> (commit <code>{commit()}</code>, 29/11/2026). El detalle y la evidencia de cada una están en los entregables.</p>
-<div class="cifras">{cifras}</div>
-<h2>Condiciones de admisibilidad (G1 a G9)</h2>
-<div class="semaforo">{sem}</div>
-<p class="leyenda"><b style="color:#1c7a45">Verde</b>: cumple con evidencia · <b style="color:#b36b00">Naranja</b>: cumple con una salvedad ·
-<b style="color:#b3261e">Rojo</b>: falta. G5: los casos de prueba no están uno por uno en Trello. G8: falta la declaración de cada integrante.</p>
+<div class="sub">Rabbit · Plataforma de logística de última milla</div>
+<img class="rabbit" src="{b64('logo-rabbit.png')}"/>
+<table><tr><th style="width:7%">#</th><th>Integrante</th><th>Legajo</th><th>Carrera</th></tr>{filas}</table>
+<div class="pie"><span><b>Grupo 09</b> · Comisión Lunes TM · Docente: {DOCENTE}</span><span>Versión {VERSION} · {date.today().strftime('%d/%m/%Y')} · 2.º cuatrimestre 2026</span></div>
 </section>"""
 
 
-def seccion(clave, chip, titulo, docs, apaisada):
+def franja(items):
+    cab = "".join(f"<th>{html.escape(t)}</th>" for t, _ in items)
+    val = "".join(f"<td>{v}</td>" for _, v in items)
+    return f'<table class="franja"><tr>{cab}</tr><tr>{val}</tr></table>'
+
+
+def indice(paginas):
+    entradas = ""
+    for clave, etiqueta, titulo, desc, _, _ in SECCIONES:
+        pg = paginas.get(clave, "")
+        entradas += (f'<div class="entrada"><div class="fila"><span class="t">{html.escape(etiqueta)} · {html.escape(titulo)}</span><span class="pt"></span><span class="p">{pg}</span></div>'
+                     f'<div class="desc">{html.escape(desc)}</div></div>')
+    entradas += f'<div class="entrada"><div class="fila"><span class="t">Anexo A · Enlaces</span><span class="pt"></span><span class="p">{paginas.get("anexoA", "")}</span></div><div class="desc">Repositorio, CI, SonarCloud, Postman y Trello</div></div>'
+    entradas += f'<div class="entrada"><div class="fila"><span class="t">Anexo B · Evidencia gráfica</span><span class="pt"></span><span class="p">{paginas.get("anexoB", "")}</span></div><div class="desc">Quality Gate, CI y Estabilidad</div></div>'
+    cadena = ("".join([
+        '<div class="caja"><b>HU-01</b><span>historia de usuario</span></div><div class="flecha">→</div>',
+        '<div class="caja"><b>CA-01.1</b><span>criterio (Gherkin)</span></div><div class="flecha">→</div>',
+        '<div class="caja"><b>CP-01.1</b><span>caso de prueba</span></div><div class="flecha">→</div>',
+        '<div class="caja"><b>ApiRestIT</b><span>test automatizado</span></div><div class="flecha">→</div>',
+        f'<div class="caja"><b>{commit()}</b><span>resultado en el CI</span></div><div class="flecha">→</div>',
+        '<div class="caja fin"><b>CON-02</b><span>defecto, si hay</span></div>']))
+    datos = [("Documento", "Plan, matriz, casos, informes de ejecución y de seguridad, registro de defectos, declaración de IA y lecciones aprendidas (entregables del QA)"),
+             ("Estándares", "ISO/IEC/IEEE 29119-3 (documentación de pruebas) · Gherkin para los criterios · OWASP ASVS 5.0 y API Security Top 10 para la seguridad"),
+             ("Versión probada", f"Etiqueta <code>v1.0-final</code> · commit <code>{commit()}</code> · {date.today().strftime('%d/%m/%Y')}"),
+             ("QA responsable", "Felipe Forte"),
+             ("Fuente versionada", "<code>docs/testing/</code> y <code>scripts/testing/armar_pdf.py</code> en el repositorio"),
+             ("Seguimiento", 'Trello: <a href="https://trello.com/b/9RM3cIkR/rabbit">trello.com/b/9RM3cIkR/rabbit</a> (aceptado por la cátedra en lugar de Jira)'),
+             ("Pendientes declarados", "Declaración de IA de Florencia, Facundo y Juan · confirmar SON-08 en SonarCloud · fecha y responsable de la rotación de claves")]
+    filas = "".join(f"<tr><td>{k}</td><td>{v}</td></tr>" for k, v in datos)
+    return f"""<section class="pagina"><div class="encabezado">Grupo 9 · Lunes TM · Desarrollo de Aplicaciones II (3.4.218) · UADE · 2.º cuatrimestre 2026</div>
+<table class="dato"><tr><th style="width:22%">Dato</th><th>Valor</th></tr>{filas}</table>
+<p>Cada historia baja a criterios de aceptación, cada criterio a un caso de prueba y cada caso a un test automatizado con su resultado en el CI y, si falló alguna vez, su defecto. La cadena completa está en el entregable 2.</p>
+<div class="cadena">{cadena}</div>
+{franja(FRANJA_1)}{franja(FRANJA_2)}
+<div class="indice-titulo">Contenido</div><div class="indice">{entradas}</div></section>"""
+
+
+def seccion(clave, etiqueta, titulo, desc, docs, apaisada):
     clase = "seccion apaisada" if apaisada else "seccion"
-    partes = [f'<section class="{clase}" id="{clave}"><span class="chip">{html.escape(chip)}</span>']
+    partes = [f'<section class="{clase}" id="{clave}"><div class="etiqueta">{html.escape(etiqueta)}</div>']
     for i, d in enumerate(docs):
         partes.append(md_a_html(d))
         if i < len(docs) - 1:
@@ -244,10 +265,10 @@ def anexos():
     for archivo, pie in EVIDENCIA:
         ruta = os.path.join(RAIZ, "docs/testing/evidencia", archivo)
         if os.path.exists(ruta):
-            b64 = base64.b64encode(open(ruta, "rb").read()).decode()
-            figs += f'<figure><img src="data:image/jpeg;base64,{b64}"/><figcaption>{html.escape(pie)}</figcaption></figure>'
-    return (f'<section class="seccion" id="anexoA"><span class="chip">Anexo A</span><h1>Enlaces</h1><table><tr><th>Qué</th><th>Dónde</th></tr>{filas}</table></section>'
-            f'<section class="seccion" id="anexoB"><span class="chip">Anexo B</span><h1>Evidencia gráfica</h1>{figs}</section>')
+            data = base64.b64encode(open(ruta, "rb").read()).decode()
+            figs += f'<figure><img src="data:image/jpeg;base64,{data}"/><figcaption>{html.escape(pie)}</figcaption></figure>'
+    return (f'<section class="seccion" id="anexoA"><div class="etiqueta">Anexo A</div><h1>Enlaces</h1><table><tr><th>Qué</th><th>Dónde</th></tr>{filas}</table></section>'
+            f'<section class="seccion" id="anexoB"><div class="etiqueta">Anexo B</div><h1>Evidencia gráfica</h1>{figs}</section>')
 
 
 def documento(paginas):
@@ -268,21 +289,21 @@ def a_pdf(contenido, salida):
 
 
 def paginas_de_las_secciones(pdf):
-    """Busca en qué página empieza cada sección (el chip aparece al principio de la página)."""
+    """Busca en qué página empieza cada sección (la etiqueta aparece al principio de la página)."""
     texto = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout.split("\f")
     hallado, desde = {}, None
     for n, p in enumerate(texto):
-        if "Resumen ejecutivo" in p and "Contenido" in p:
+        if "Contenido" in p and "Dato" in p:
             desde = n + 1
             break
     if desde is None:
         return hallado
-    claves = [(c, chip, titulo) for c, chip, titulo, _, _ in SECCIONES] + [("anexoA", "Anexo A", "Enlaces"), ("anexoB", "Anexo B", "Evidencia gráfica")]
+    claves = [(c, etiqueta) for c, etiqueta, *_ in SECCIONES] + [("anexoA", "Anexo A"), ("anexoB", "Anexo B")]
     pos = desde
-    for clave, chip, titulo in claves:
+    for clave, etiqueta in claves:
         for n in range(pos, len(texto)):
             cabeza = "\n".join(texto[n].strip().split("\n")[:3]).lower()
-            if chip.lower() in cabeza:
+            if etiqueta.lower() in cabeza:
                 hallado[clave] = n + 1
                 pos = n + 1
                 break
