@@ -1,10 +1,10 @@
 # Rabbit — Qué se pide para el lunes y dónde estamos
 
-**Entrega y presentación: lunes 30/11/2026.** Estado al domingo 29/11/2026 por la noche. Las pruebas corrieron sobre `029594d`; `main` y el tag `v1.0-final` están en `451e1f3`, que solo suma documentación y el script del PDF.
+**Entrega y presentación: lunes 30/11/2026.** Estado al domingo 29/11/2026 por la noche. Las pruebas corrieron sobre `029594d`; `main` y el tag `v1.0-final` están en `c7e048f`, que solo suma documentación y el script del PDF.
 Leyenda: ✅ listo y verificado · ⚠️ listo con una salvedad que hay que saber decir · ⏳ falta, y lo tiene que hacer una persona del equipo.
 
 ## En una frase
-Todo lo técnico está terminado y medido, y lo de gestión también: tag final, ensayo de la demo y del desafío de heterogeneidad, base de Docker limpia, seguimiento en Trello (no se usa Jira; el QA es Felipe Forte), registro de defectos con sus enlaces, diagramas con bandeja de salida y DLQ, y **una declaración de uso de IA única para todo el grupo**. El CI, Seguridad, Carga, CodeQL y Estabilidad dieron verde con 42 pruebas de punta a punta. **Lo que falta** es registrar la fecha y el responsable de la rotación de las claves expuestas, confirmar que el Grupo es el 9, y los 28 casos con pasos manuales sin ejecutar.
+Todo lo técnico está terminado y medido, y lo de gestión también: tag final, ensayo de la demo y del desafío de heterogeneidad, base de Docker limpia, seguimiento en Trello (no se usa Jira; el QA es Felipe Forte), registro de defectos con sus enlaces, diagramas con bandeja de salida y DLQ, y **una declaración de uso de IA única para todo el grupo**. El CI, Seguridad, Carga, CodeQL y Estabilidad dieron verde con 42 pruebas de punta a punta. **Lo que falta** es los 28 casos con pasos manuales sin ejecutar.
 
 ## 1. Lo que pide la consigna, punto por punto
 
@@ -36,7 +36,7 @@ Todo lo técnico está terminado y medido, y lo de gestión también: tag final,
 | Código | Se pide | Estado |
 |---|---|---|
 | G1 | Build reproducible con un solo comando | ✅ verificado en CI (job del `.env`) |
-| G2 | Tag `v1.0-final` en `main` | ✅ en `451e1f3` (anotado y publicado). Las pruebas corrieron sobre `029594d`; los commits posteriores solo cambian documentación y el script del PDF, y también pasaron en verde. Si se publica algo más en `main`, el tag queda un commit atrás |
+| G2 | Tag `v1.0-final` en `main` | ✅ en `c7e048f` (anotado y publicado). Las pruebas corrieron sobre `029594d`; los commits posteriores solo cambian documentación y el script del PDF, y también pasaron en verde. Si se publica algo más en `main`, el tag queda un commit atrás |
 | G3 | CI en verde | ✅ ver nota abajo |
 | G4 | Seguimiento al día y QA designado | ✅ Trello al día (confirmado por Felipe) y QA: Felipe Forte |
 | G5 | Sin secretos en el historial | ✅ gitleaks en CI |
@@ -96,12 +96,12 @@ Cada fila es un tipo de prueba que corre en GitHub Actions (la primera también 
 | 1 | Seguimiento al día (G4) | ✅ hecho | Felipe |
 | 2 | Ids en el registro de defectos (G8): 31 enlaces de Trello | ✅ publicado en `main` | Felipe |
 | 3 | Declaración de uso de IA (G7) | ✅ una sola para todo el grupo | Equipo |
-| 4 | Tag `v1.0-final` en `main` (G2) | ✅ en `451e1f3` | Felipe |
+| 4 | Tag `v1.0-final` en `main` (G2) | ✅ en `c7e048f` | Felipe |
 
 ### 🟠 Importantes
 | # | Pendiente | Estado | Quién |
 |---|---|---|---|
-| 5 | Confirmar que el Grupo es el 9 (salió de la colección de Postman). El QA (Felipe Forte) ya figura en `docs/testing/PLAN-DE-PRUEBAS.md` | ⏳ | Equipo |
+| 5 | Grupo 9 confirmado. El QA (Felipe Forte) ya figura en `docs/testing/PLAN-DE-PRUEBAS.md` | ✅ | Equipo |
 | 6 | Ensayo en vivo (ver abajo) | ✅ realizado | Todos los que presenten |
 | 7 | Ensayo del desafío de heterogeneidad en la rama `desafio-heterogeneidad`. **La rama se mantiene, no se borra** | ✅ realizado | Todos los que presenten |
 
