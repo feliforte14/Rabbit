@@ -440,10 +440,10 @@ def coleccion_corta():
                             [t("1.6", "1.5"), t("1.7", "1.6")], despues["description"])
     flujo = carpeta("1 · FLUJO FELIZ de punta a punta", [flujo_antes, flujo_despues],
                     "Orden en vivo: Run folder 1A → parte web (operador, repartidor, comercio) → Run folder 1B.")
-    errores = carpeta("2 · Casos que fallan a propósito (se corre después de 1B)", [
-        t("3.1", "2.1"), t("2.10", "2.2"), t("3.4", "2.3"), t("3.3", "2.4"), t("2.6", "2.5"), t("2.8", "2.6"), t("1.8", "2.7")],
-        "Lo que Rabbit tiene que rechazar: pedido ajeno (404), pedido inexistente (404), sin credenciales (401), rol equivocado (403), "
-        "idempotencia con otro cuerpo (422), formato inválido (400) y una transición de estado inválida (409, patrón State).")
+    errores = carpeta("2 · Resiliencia: casos que fallan a propósito (se corre después de 1B)", [
+        t("2.6", "2.1"), t("1.8", "2.2"), t("3.1", "2.3"), t("3.4", "2.4"), t("3.3", "2.5"), t("2.8", "2.6"), t("2.10", "2.7")],
+        "En el orden en que se cuenta: idempotencia con otro cuerpo (422), transición de estado inválida sobre un pedido entregado (409, patrón State), "
+        "pedido ajeno (404), sin credenciales (401), rol equivocado (403), formato inválido (400) y pedido inexistente (404).")
     coleccion = armar([preparacion_c, flujo, errores], "Rabbit · Demo en vivo (Grupo 9)",
                       "Versión corta para la demo en vivo: flujo feliz y los casos de error que más dicen.\n\n"
                       "Orden: 0 (preparación) → 1A → parte web (operador, repartidor, comercio) → 1B → 2 (casos que fallan).\n"

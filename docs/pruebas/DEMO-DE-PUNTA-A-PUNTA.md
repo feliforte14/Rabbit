@@ -76,19 +76,19 @@ y la muestra como etiquetas arriba del texto original en la pantalla del reparti
 
 **Con saldo (si se carga antes de presentar).** Poner la clave en `.env` (`ANTHROPIC_API_KEY`), `docker compose up -d` y repetir el paso 1: en el paso 2 aparecen *Llamar antes*, *Timbre no funciona* y *Hay una mascota*.
 
-## 3. Casos que fallan a propósito (Postman, carpeta 2, ≈ 1 minuto)
+## 3. Resiliencia por Postman: casos que fallan a propósito (carpeta 2, ≈ 1,5 minutos)
 
 Se corre **después de 1B** con *Run folder* (usa el pedido de la demo). Siete requests, cada uno tiene que rechazarse:
 
 | Request | Qué demuestra | Esperado |
 |---|---|---|
-| 2.1 | BOLA: el ERP de **otro comercio** consulta mi pedido | `404` |
-| 2.2 | Pedido inexistente | `404` en Problem Details |
-| 2.3 | Sin credenciales | `401` + `WWW-Authenticate: Basic` |
-| 2.4 | BFLA: un usuario con rol COMERCIO llama a la API del ERP | `403` |
-| 2.5 | Misma `Idempotency-Key` con **otro cuerpo** | `422` |
+| 2.1 | Idempotencia: misma `Idempotency-Key` con **otro cuerpo** | `422` |
+| 2.2 | **Cancelar un pedido ya entregado** (patrón State) | `409` Problem Details |
+| 2.3 | BOLA: el ERP de **otro comercio** consulta mi pedido | `404` |
+| 2.4 | Sin credenciales | `401` + `WWW-Authenticate: Basic` |
+| 2.5 | BFLA: un usuario con rol COMERCIO llama a la API del ERP | `403` |
 | 2.6 | Dirección vacía | `400` que nombra el campo a corregir |
-| 2.7 | **Cancelar un pedido ya entregado** (patrón State) | `409` Problem Details |
+| 2.7 | Pedido inexistente | `404` en Problem Details |
 
 La colección completa (con Eje C y Eje D: SOAP, concurrencia, mass assignment, inyección, XXE, fuerza bruta, CORS, TLS) sigue en `docs/pruebas/Rabbit-Presentacion.postman_collection.json`
 (se genera con `python3 scripts/demo/generar_coleccion.py`) por si la cátedra pide más.
