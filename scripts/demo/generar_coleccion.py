@@ -274,7 +274,10 @@ def eje_d():
             'pm.test("Responde 401", () => pm.response.to.have.status(401));',
             'pm.test("Pide autenticación Basic", () => pm.expect(pm.response.headers.get("WWW-Authenticate")).to.include("Basic"));']),
         req("3.5 JWT · un Bearer con alg=none NO autentica → 401 (Rabbit usa sesión y HTTP Basic: ADR-067)", "GET", "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoSeg}}", SIN_AUTH,
-            {"Authorization": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbCI6IkFETUlOSVNUUkFET1IifQ."},
+            {},
+            # el token se arma en tiempo de ejecución (encabezado alg=none + cuerpo + firma vacía): no queda como texto en el repo y gitleaks no lo marca
+            pre=['const b64 = (o) => require("buffer").Buffer.from(JSON.stringify(o)).toString("base64").replace(/=+$/, "");',
+                 'pm.request.headers.upsert({ key: "Authorization", value: "Bearer " + b64({ alg: "none", typ: "JWT" }) + "." + b64({ sub: "admin", rol: "ADMINISTRADOR" }) + "." });'],
             tests=['pm.test("Responde 401: un token falso no entra", () => pm.response.to.have.status(401));'],
             desc="JWT no aplica (la cátedra aceptó la alternativa). Igual se prueba que un token con firma nula no autentica."),
         req("3.6 Mass assignment · campos prohibidos en el cuerpo se IGNORAN", "POST", "{{baseUrl}}/api/v1/pedidos-externos", BASIC_ERP,

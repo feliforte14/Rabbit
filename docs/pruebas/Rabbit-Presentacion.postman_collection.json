@@ -1419,12 +1419,7 @@
           "name": "3.5 JWT · un Bearer con alg=none NO autentica → 401 (Rabbit usa sesión y HTTP Basic: ADR-067)",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhZG1pbiIsInJvbCI6IkFETUlOSVNUUkFET1IifQ."
-              }
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoSeg}}",
             "auth": {
               "type": "noauth"
@@ -1432,6 +1427,16 @@
             "description": "**Qué hace:** Manda un Bearer con un JWT de firma nula (alg=none) pretendiendo ser administrador.\n\n**Resultado esperado:** 401: un token falso no autentica. Rabbit usa sesión y HTTP Basic (ADR-067).\n\nJWT no aplica (la cátedra aceptó la alternativa). Igual se prueba que un token con firma nula no autentica."
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b64 = (o) => require(\"buffer\").Buffer.from(JSON.stringify(o)).toString(\"base64\").replace(/=+$/, \"\");",
+                  "pm.request.headers.upsert({ key: \"Authorization\", value: \"Bearer \" + b64({ alg: \"none\", typ: \"JWT\" }) + \".\" + b64({ sub: \"admin\", rol: \"ADMINISTRADOR\" }) + \".\" });"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {

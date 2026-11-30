@@ -11,3 +11,8 @@
 # tiempo de ejecución y ya no quedan como texto.
 1f57736baaaa955263281203c34f8017a612d4f7:src/test/java/com/rabbit/api/SeguridadIT.java:jwt:75
 1f57736baaaa955263281203c34f8017a612d4f7:src/test/java/com/rabbit/api/SeguridadIT.java:jwt:76
+
+# Demo de la presentación (colección de Postman y su generador): el JWT de prueba con alg=none del request 3.5 (comprueba que un token
+# sin firma no autentica: 401; no firma nada). En el commit siguiente se arma en tiempo de ejecución y ya no queda como texto.
+28e0cf47f5308071f60e4d7a8aef33a3c1d44f00:docs/pruebas/Rabbit-Presentacion.postman_collection.json:jwt:1425
+28e0cf47f5308071f60e4d7a8aef33a3c1d44f00:scripts/demo/generar_coleccion.py:jwt:277
