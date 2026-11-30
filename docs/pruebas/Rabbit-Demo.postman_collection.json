@@ -1,0 +1,837 @@
+{
+  "info": {
+    "name": "Rabbit · Demo en vivo (Grupo 9)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Versión corta para la demo en vivo: flujo feliz y los casos de error que más dicen.\n\nOrden: 0 (preparación) → 1A → parte web (operador, repartidor, comercio) → 1B → 2 (casos que fallan).\nAntes de empezar: Settings → General → apagar «SSL certificate verification» (certificado autofirmado)."
+  },
+  "item": [
+    {
+      "name": "0 · Preparación (antes de empezar)",
+      "item": [
+        {
+          "name": "0.1 Rabbit responde por HTTPS → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/login.xhtml",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Qué hace:** Abre la pantalla de ingreso de Rabbit por HTTPS.\n\n**Resultado esperado:** 200 OK y la página contiene «Ingresar». Confirma que WildFly está arriba."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es la pantalla de ingreso\", () => pm.expect(pm.response.text()).to.include(\"Ingresar\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.2 Credenciales del ERP cargadas (demo.erp) → 404, no 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/99999999",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erpUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erpClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Consulta un pedido inexistente con la cuenta del ERP (demo.erp).\n\n**Resultado esperado:** 404. Si da 401, la clave erpClave está mal o vacía; el 404 prueba que se autenticó bien."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404: la clave del ERP es correcta (con 401 falta cargar erpClave)\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.3 Credenciales del segundo ERP (demo.erp2) → 404, no 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/99999999",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erp2Usuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erp2Clave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Lo mismo con la cuenta del segundo ERP (demo.erp2).\n\n**Resultado esperado:** 404. Si da 401, falta cargar erp2Clave."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404: la clave de erp2 es correcta (con 401 falta cargar erp2Clave)\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.4 Credenciales del comercio (demo.comercio) → 403, no 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/99999999",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{comercioUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{comercioClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Lo mismo con la cuenta del comercio (demo.comercio), que no tiene rol de ERP.\n\n**Resultado esperado:** 403. Se autenticó pero su rol no puede usar esta API. Si da 401, falta comercioClave."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403: la clave del comercio es correcta pero su rol no es ERP (con 401 falta cargar comercioClave)\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Comprueba que Rabbit está arriba y que las tres claves están cargadas. Si algo da 401, falta una clave."
+    },
+    {
+      "name": "1 · FLUJO FELIZ de punta a punta",
+      "item": [
+        {
+          "name": "1A · ANTES de la web: el ERP manda la venta y el cliente la sigue",
+          "item": [
+            {
+              "name": "1.1 El ERP manda la venta → 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idemDemo}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/pedidos-externos",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"origen\": \"STOCK_CONSIGNADO\",\n  \"lineas\": [\n    {\n      \"idItem\": {{idItem}},\n      \"cantidad\": 1\n    }\n  ],\n  \"importe\": 2500,\n  \"medioPago\": \"PREPAGO\",\n  \"direccionEntrega\": \"Av. Corrientes 1234, CABA\",\n  \"codigoPostalEntrega\": \"1043\",\n  \"emailDestinatario\": \"cliente@correo.test\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{erpUsuario}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{erpClave}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "**Qué hace:** El ERP del comercio envía una venta nueva con una Idempotency-Key única (se genera sola).\n\n**Resultado esperado:** 201 Created, cabecera Location y un idPedidoExterno numérico. El resultado es «Pendiente»: Rabbit respondió sin esperar la reserva de stock, que se hace por la cola.\n\nDECIR: el ERP del comercio manda cada venta a Rabbit por REST. Responde 201 enseguida: no espera la reserva de stock."
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"idemDemo\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                      "const r = pm.response.json();",
+                      "pm.collectionVariables.set(\"idExternoDemo\", r.idPedidoExterno);",
+                      "pm.test(\"Trae el número del pedido externo\", () => pm.expect(r.idPedidoExterno).to.be.a(\"number\"));",
+                      "pm.test(\"Trae Location\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/api/v1/pedidos-externos/\"));",
+                      "pm.test(\"Todavía no es un pedido: resultado «Pendiente» (no espera la reserva de stock)\", () => pm.expect(r.resultado).to.eql(\"Pendiente\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.2 El ERP reintenta con la MISMA Idempotency-Key → el mismo pedido (idempotencia)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idemDemo}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/pedidos-externos",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"origen\": \"STOCK_CONSIGNADO\",\n  \"lineas\": [\n    {\n      \"idItem\": {{idItem}},\n      \"cantidad\": 1\n    }\n  ],\n  \"importe\": 2500,\n  \"medioPago\": \"PREPAGO\",\n  \"direccionEntrega\": \"Av. Corrientes 1234, CABA\",\n  \"codigoPostalEntrega\": \"1043\",\n  \"emailDestinatario\": \"cliente@correo.test\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{erpUsuario}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{erpClave}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "**Qué hace:** El ERP reenvía exactamente la misma venta con la misma Idempotency-Key, como haría tras un corte de red.\n\n**Resultado esperado:** El mismo idPedidoExterno que en 1.1. No se crea un segundo pedido.\n\nDECIR: si la red falla y el ERP reintenta, no se crea un segundo pedido. Clave + huella del cuerpo."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const r = pm.response.json();",
+                      "pm.test(\"Responde 200 o 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                      "pm.test(\"Es el MISMO pedido: no se duplica\", () => pm.expect(r.idPedidoExterno).to.eql(Number(pm.collectionVariables.get(\"idExternoDemo\"))));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.3 El ERP consulta → «Sincronizado» (la cola ya lo procesó) · MOSTRAR EL CÓDIGO",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{erpUsuario}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{erpClave}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "**Qué hace:** El ERP consulta el pedido. Se repite solo (hasta 25 veces, 1 s entre intentos) hasta que la cola JMS lo convierte en pedido.\n\n**Resultado esperado:** 200 OK, resultado «Sincronizado», codigoSeguimiento RB-…, estadoPedido PENDIENTE y cabecera ETag. En la pestaña Visualize queda el código en grande: es el que se busca en la web.\n\nSe repite solo hasta que el consumidor de la cola crea el pedido (1 o 2 segundos). En la pestaña «Visualize» de la respuesta queda el código RB-… en grande y los tres pasos de la web."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const n = Number(pm.collectionVariables.get(\"intentosSync\") || 0);",
+                      "const r = pm.response.json();",
+                      "if (pm.response.code === 200 && r.resultado !== \"Sincronizado\" && n < 25) {",
+                      "  pm.collectionVariables.set(\"intentosSync\", n + 1);",
+                      "  setTimeout(() => {}, 1000);",
+                      "  postman.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "  pm.collectionVariables.unset(\"intentosSync\");",
+                      "  pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                      "  pm.test(\"La cola lo convirtió en pedido: resultado «Sincronizado»\", () => pm.expect(r.resultado).to.eql(\"Sincronizado\"));",
+                      "  pm.test(\"Trae el código de seguimiento para el cliente\", () => pm.expect(r.codigoSeguimiento).to.match(/^RB-/));",
+                      "  pm.test(\"Trae ETag para la concurrencia optimista\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.be.ok);",
+                      "  pm.collectionVariables.set(\"demoCodigo\", r.codigoSeguimiento);",
+                      "  pm.collectionVariables.set(\"demoEtag\", pm.response.headers.get(\"ETag\"));",
+                      "  pm.collectionVariables.set(\"demoIdPedido\", r.idPedido);",
+                      "  pm.visualizer.set(`<div style=\"font-family:-apple-system,Segoe UI,sans-serif;padding:24px;line-height:1.5\"><div style=\"font-size:15px;color:#666\">Pedido sincronizado · ahora pasar a la web</div><div style=\"font-size:44px;font-weight:700;letter-spacing:1px;margin:8px 0\">{{codigo}}</div><div style=\"font-size:20px\">Pedido <b>#{{idPedido}}</b> · estado <b>{{estado}}</b> · promesa {{fecha}}</div><ol style=\"font-size:18px;margin-top:18px\"><li>Operador → <b>Pedidos</b> → Confirmar</li><li>Repartidor → <b>Mis entregas</b> → Ya retiré → Entregar</li><li>Comercio → <b>Mis pedidos</b></li></ol></div>`, { codigo: r.codigoSeguimiento, idPedido: r.idPedido, estado: r.estadoPedido, fecha: r.fechaPrometida });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.4 Quien recibe sigue su pedido SIN cuenta → 200 y sin datos personales",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/seguimiento/{{demoCodigo}}",
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "**Qué hace:** Quien recibe consulta el seguimiento público con el código RB-…, sin usuario ni clave.\n\n**Resultado esperado:** 200 OK con solo codigoSeguimiento, estado (PENDIENTE) y fechaPrometida. No aparece el email ni la dirección.\n\nDECIR: el cliente final no tiene cuenta; el seguimiento público muestra solo el estado, nunca datos personales (Ley 25.326)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Responde 200 sin credenciales\", () => pm.response.to.have.status(200));",
+                      "const t = pm.response.text();",
+                      "pm.test(\"Muestra el estado del pedido: PENDIENTE\", () => pm.expect(pm.response.json().estado).to.eql(\"PENDIENTE\"));",
+                      "pm.test(\"No muestra el email de quien recibe\", () => pm.expect(t).to.not.include(\"cliente@correo.test\"));",
+                      "pm.test(\"No muestra la dirección de entrega\", () => pm.expect(t).to.not.include(\"Corrientes\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Se corre con «Run folder». Al terminar queda el pedido en PENDIENTE y la pestaña Visualize del 1.3 muestra el código. Seguir con la parte web del guion y volver a la carpeta 1B."
+        },
+        {
+          "name": "1B · DESPUÉS de la web: el ERP y el cliente ven el pedido entregado",
+          "item": [
+            {
+              "name": "1.5 El ERP ve el estado final → ENTREGADO",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{erpUsuario}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{erpClave}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "**Qué hace:** Después de la parte web, el ERP consulta el mismo pedido.\n\n**Resultado esperado:** 200 OK con estadoPedido ENTREGADO y un ETag distinto al de 1.3 (el pedido cambió).\n\nDECIR: el mismo pedido que el ERP mandó hace unos minutos, ahora entregado. Pasó por operador, cobro SOAP, repartidor y comercio."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const r = pm.response.json();",
+                      "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"El pedido llegó a ENTREGADO\", () => pm.expect(r.estadoPedido).to.eql(\"ENTREGADO\"));",
+                      "pm.test(\"El ETag cambió: el ERP se entera de que algo se movió\", () => pm.expect(pm.response.headers.get(\"ETag\")).to.not.eql(pm.collectionVariables.get(\"demoEtag\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.6 El cliente ve «ENTREGADO» en el seguimiento público",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/seguimiento/{{demoCodigo}}",
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "**Qué hace:** Después de la parte web, quien recibe consulta de nuevo el seguimiento público.\n\n**Resultado esperado:** 200 OK con estado ENTREGADO, siempre sin datos personales."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const r = pm.response.json();",
+                      "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"El seguimiento público dice ENTREGADO\", () => pm.expect(r.estado).to.eql(\"ENTREGADO\"));",
+                      "pm.test(\"Sigue sin datos personales\", () => pm.expect(pm.response.text()).to.not.include(\"cliente@correo.test\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Se corre con «Run folder» después de que el repartidor entregó el pedido. Usa el mismo pedido que 1A."
+        }
+      ],
+      "description": "Orden en vivo: Run folder 1A → parte web (operador, repartidor, comercio) → Run folder 1B."
+    },
+    {
+      "name": "2 · Casos que fallan a propósito (se corre después de 1B)",
+      "item": [
+        {
+          "name": "2.1 BOLA · el ERP de OTRO comercio consulta mi pedido → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erp2Usuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erp2Clave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** BOLA: el ERP de OTRO comercio (demo.erp2) consulta el pedido del ERP demo.erp cambiando solo la cuenta.\n\n**Resultado esperado:** 404, nunca el dato. Un comercio no ve pedidos ajenos.\n\nUsuario A pide un recurso de B cambiando el id → 403 o 404, nunca el dato."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404, nunca el dato\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"No filtra nada del pedido\", () => pm.expect(pm.response.text()).to.not.include(\"Corrientes\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Pedido inexistente → 404 en Problem Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/99999999",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erpUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erpClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Consulta un pedido que no existe (99999999).\n\n**Resultado esperado:** 404 en formato Problem Details."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem Details\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Sin credenciales → 401 con WWW-Authenticate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "**Qué hace:** Llama a la API sin credenciales.\n\n**Resultado esperado:** 401 con la cabecera WWW-Authenticate: Basic."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Pide autenticación Basic\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Basic\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 BFLA · un usuario con rol COMERCIO llama a la API del ERP → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{comercioUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{comercioClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** BFLA: un usuario con rol COMERCIO llama a la API reservada al ERP.\n\n**Resultado esperado:** 403 Forbidden: el rol no alcanza para esa función."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.5 Idempotencia · misma clave y OTRO cuerpo → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemC}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origen\": \"STOCK_CONSIGNADO\",\n  \"lineas\": [\n    {\n      \"idItem\": {{idItem}},\n      \"cantidad\": 1\n    }\n  ],\n  \"importe\": 9999,\n  \"medioPago\": \"PREPAGO\",\n  \"direccionEntrega\": \"Av. Corrientes 1234, CABA\",\n  \"codigoPostalEntrega\": \"1043\",\n  \"emailDestinatario\": \"cliente@correo.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erpUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erpClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Reenvía una venta con una Idempotency-Key ya usada pero con OTRO cuerpo (importe distinto). Antes crea la venta original por su cuenta.\n\n**Resultado esperado:** 422 Problem Details: la clave ya se usó con un pedido distinto."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const k = pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"idemC\", k);",
+                  "const u = pm.variables.get(\"erpUsuario\"), c = pm.variables.get(\"erpClave\");",
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/api/v1/pedidos-externos\", method: \"POST\",",
+                  "  header: { \"Content-Type\": \"application/json\", \"Idempotency-Key\": k, Authorization: \"Basic \" + require(\"buffer\").Buffer.from(u + \":\" + c).toString(\"base64\") },",
+                  "  body: { mode: \"raw\", raw: JSON.stringify({\"origen\": \"STOCK_CONSIGNADO\", \"lineas\": [{\"idItem\": 101, \"cantidad\": 1}], \"importe\": 2500, \"medioPago\": \"PREPAGO\", \"direccionEntrega\": \"Av. Corrientes 1234, CABA\", \"codigoPostalEntrega\": \"1043\", \"emailDestinatario\": \"cliente@correo.test\"}) } }, () => {});",
+                  "setTimeout(() => {}, 800);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422: la clave ya se usó con otro pedido\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Problem Details\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.6 Error de formato → 400 en Problem Details con el campo a corregir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origen\": \"STOCK_CONSIGNADO\",\n  \"lineas\": [\n    {\n      \"idItem\": {{idItem}},\n      \"cantidad\": 1\n    }\n  ],\n  \"importe\": 2500,\n  \"medioPago\": \"PREPAGO\",\n  \"direccionEntrega\": \"\",\n  \"codigoPostalEntrega\": \"1043\",\n  \"emailDestinatario\": \"cliente@correo.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erpUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erpClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** Envía una venta con la dirección de entrega vacía.\n\n**Resultado esperado:** 400 Problem Details (RFC 9457) que nombra el campo a corregir: direccionEntrega."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem Details (RFC 9457)\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));",
+                  "pm.test(\"Dice qué campo corregir\", () => pm.expect(pm.response.text()).to.include(\"direccionEntrega\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7 Cancelar un pedido ya entregado → 409 (patrón State)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/pedidos-externos/{{idExternoDemo}}/cancelacion",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{erpUsuario}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{erpClave}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Qué hace:** El ERP intenta cancelar un pedido que ya fue entregado.\n\n**Resultado esperado:** 409 Conflict en formato Problem Details (application/problem+json). Una transición de estado inválida se rechaza.\n\nDECIR: toda transición inválida del pedido se rechaza con 409; está probado con JUnit parametrizado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409: una transición inválida no se acepta\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Con formato Problem Details\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Lo que Rabbit tiene que rechazar: pedido ajeno (404), pedido inexistente (404), sin credenciales (401), rol equivocado (403), idempotencia con otro cuerpo (422), formato inválido (400) y una transición de estado inválida (409, patrón State)."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:8443/Rabbit"
+    },
+    {
+      "key": "httpUrl",
+      "value": "http://localhost:8080/Rabbit"
+    },
+    {
+      "key": "erpUsuario",
+      "value": "demo.erp"
+    },
+    {
+      "key": "erpClave",
+      "value": ""
+    },
+    {
+      "key": "erp2Usuario",
+      "value": "demo.erp2"
+    },
+    {
+      "key": "erp2Clave",
+      "value": ""
+    },
+    {
+      "key": "comercioUsuario",
+      "value": "demo.comercio"
+    },
+    {
+      "key": "comercioClave",
+      "value": ""
+    },
+    {
+      "key": "idItem",
+      "value": "101"
+    },
+    {
+      "key": "idemDemo",
+      "value": ""
+    },
+    {
+      "key": "idExternoDemo",
+      "value": ""
+    },
+    {
+      "key": "demoCodigo",
+      "value": ""
+    },
+    {
+      "key": "demoEtag",
+      "value": ""
+    },
+    {
+      "key": "demoIdPedido",
+      "value": ""
+    },
+    {
+      "key": "idemC",
+      "value": ""
+    },
+    {
+      "key": "idExternoSeg",
+      "value": ""
+    },
+    {
+      "key": "segCodigo",
+      "value": ""
+    },
+    {
+      "key": "segEtag",
+      "value": ""
+    },
+    {
+      "key": "segIdPedido",
+      "value": ""
+    },
+    {
+      "key": "usuarioFuerzaBruta",
+      "value": ""
+    },
+    {
+      "key": "idPuntoPicking",
+      "value": "1"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": ""
+    },
+    {
+      "key": "idempotencyKeyEtag",
+      "value": ""
+    },
+    {
+      "key": "idExternoEtag",
+      "value": ""
+    },
+    {
+      "key": "etagPedido",
+      "value": ""
+    },
+    {
+      "key": "etagViejo",
+      "value": ""
+    },
+    {
+      "key": "codigoAutorizacion",
+      "value": ""
+    },
+    {
+      "key": "codigoEnvioSimulado",
+      "value": ""
+    }
+  ]
+}
